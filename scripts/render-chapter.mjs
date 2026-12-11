@@ -1,0 +1,157 @@
+#!/usr/bin/env node
+// Render one chapter from content/chapters.json, then build its QA sheet.
+//
+// Checks run before anything renders: every card needs its source line, the
+// chapter needs a picture on disk, and a chapter must open with a title scene.
+// Scene lengths come from public/voice/<id>/timings.json when a narration
+// exists, otherwise from the fallback seconds in the manifest.
+//
+// Usage: node scripts/render-chapter.mjs <chapter-id>
+import {execFileSync} from 'node:child_process';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const ROOT = process.cwd();
+const FPS = 30;
+
+export const loadManifest = () =>
+  JSON.parse(fs.readFileSync(path.join(ROOT, 'content/chapters.json'), 'utf8'));
+
+const fail = (message) => {
+  console.error(`Chapter check failed: ${message}`);
+  process.exit(1);
+};
+
+export function checkChapter(chapter) {
+  if (!chapter.id) fail('a chapter needs an id');
+  if (!Array.isArray(chapter.scenes) || chapter.scenes.length < 2) {
+    fail(`${chapter.id}: needs an opening scene and at least one card`);
+  }
+  if (chapter.scenes[0].type !== 'title') fail(`${chapter.id}: must open with a title scene`);
+  if (chapter.scenes[chapter.scenes.length - 1].type !== 'close') {
+    fail(`${chapter.id}: must end with a close scene`);
+  }
+  const picture = path.join(ROOT, 'public', chapter.picture ?? '');
+  if (!chapter.picture || !fs.existsSync(picture)) {
+    fail(`${chapter.id}: picture not found at public/${chapter.picture}`);
+  }
+  chapter.scenes.forEach((scene, i) => {
+    const where = `${chapter.id} scene ${i + 1} (${scene.type})`;
+    if (!(scene.seconds > 0)) fail(`${where}: needs seconds > 0`);
+    if (['list', 'dials', 'bars'].includes(scene.type) && !scene.source) {
+      fail(`${where}: a data card needs its source line`);
+    }
+    if (!scene.heading) fail(`${where}: needs a heading`);
+  });
+}
+
+function probe(file) {
+  const raw = execFileSync(
+    'ffprobe',
+    ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
+    {encoding: 'utf8'},
+  );
+  return JSON.parse(raw);
+}
+
+function extractFrame(mp4, seconds, out) {
+  execFileSync('ffmpeg', ['-v', 'error', '-ss', String(seconds), '-i', mp4, '-frames:v', '1', '-vf', 'scale=960:540', '-y', out]);
+}
+
+function contactSheet(cells, out) {
+  const cols = 2;
+  const rows = Math.ceil(cells.length / cols);
+  const args = [];
+  cells.forEach((cell) => args.push('-i', cell));
+  for (let i = cells.length; i < cols * rows; i += 1) {
+    args.push('-f', 'lavfi', '-i', 'color=c=0xFAFCFA:s=960x540');
+  }
+  const layout = [];
+  for (let i = 0; i < cols * rows; i += 1) {
+    layout.push(`${(i % cols) * 960}_${Math.floor(i / cols) * 540}`);
+  }
+  const inputs = Array.from({length: cols * rows}, (_, i) => `[${i}:v]`).join('');
+  args.push(
+    '-filter_complex',
+    `${inputs}xstack=inputs=${cols * rows}:layout=${layout.join('|')}`,
+    '-frames:v', '1',
+    '-y', out,
+  );
+  execFileSync('ffmpeg', ['-v', 'error', ...args]);
+}
+
+export function renderChapter(id) {
+  const manifest = loadManifest();
+  const chapter = manifest.chapters.find((c) => c.id === id);
+  if (!chapter) fail(`unknown chapter ${id}`);
+  checkChapter(chapter);
+
+  const dir = path.join(ROOT, 'out/chapters', id);
+  fs.mkdirSync(dir, {recursive: true});
+  const mp4 = path.join(dir, `${id}.mp4`);
+  const timingsFile = path.join(ROOT, 'public/voice', id, 'timings.json');
+  const hasNarration = fs.existsSync(timingsFile);
+
+  console.log(`Rendering ${id} (${hasNarration ? 'length from narration timings' : 'fallback seconds, no narration yet'})`);
+  execFileSync(
+    'npx',
+    ['remotion', 'render', 'src/index.ts', 'Chapter', mp4, `--props=${JSON.stringify({chapterId: id})}`, '--log=error'],
+    {stdio: 'inherit'},
+  );
+
+  const info = probe(mp4);
+  const duration = Number(info.format.duration);
+  const video = info.streams.find((s) => s.codec_type === 'video');
+  const audio = info.streams.find((s) => s.codec_type === 'audio');
+  const [num, den] = String(video.r_frame_rate).split('/').map(Number);
+
+  // One settled frame from each scene (80% in, before the fade out), in manifest order.
+  const totalSeconds = chapter.scenes.reduce((sum, scene) => sum + scene.seconds, 0);
+  const cells = [];
+  let cursor = 0;
+  chapter.scenes.forEach((scene, i) => {
+    const mid = ((cursor + scene.seconds * 0.8) / totalSeconds) * duration;
+    cursor += scene.seconds;
+    const cell = path.join(dir, `cell-${String(i + 1).padStart(2, '0')}-${scene.type}.png`);
+    extractFrame(mp4, mid.toFixed(2), cell);
+    cells.push(cell);
+  });
+  const sheet = path.join(dir, `${id}-sheet.png`);
+  contactSheet(cells, sheet);
+
+  const qa = {
+    id,
+    title: chapter.title,
+    file: path.relative(ROOT, mp4),
+    bytes: fs.statSync(mp4).size,
+    sha256: crypto.createHash('sha256').update(fs.readFileSync(mp4)).digest('hex'),
+    durationSeconds: Number(duration.toFixed(2)),
+    width: video.width,
+    height: video.height,
+    fps: Math.round(num / den),
+    videoCodec: video.codec_name,
+    audio: audio ? {codec: audio.codec_name, channels: audio.channels} : null,
+    narration: hasNarration,
+    scenes: chapter.scenes.map((scene, i) => ({
+      index: i + 1,
+      type: scene.type,
+      heading: scene.heading,
+      seconds: Number((scene.seconds).toFixed(2)),
+      cell: path.relative(ROOT, cells[i]),
+    })),
+    sheet: path.relative(ROOT, sheet),
+    checkedAt: new Date().toISOString(),
+  };
+  fs.writeFileSync(path.join(dir, `${id}.qa.json`), `${JSON.stringify(qa, null, 2)}\n`);
+  console.log(`QA sheet: ${qa.sheet}`);
+  console.log(`Duration ${qa.durationSeconds}s, ${qa.width}x${qa.height}, ${qa.fps} fps, audio ${qa.audio ? qa.audio.codec : 'none'}`);
+  return qa;
+}
+
+const invokedDirectly = process.argv[1] && process.argv[1].endsWith('render-chapter.mjs');
+if (invokedDirectly) {
+  const id = process.argv[2];
+  if (!id) fail('pass a chapter id, for example: node scripts/render-chapter.mjs sdg1-ch01');
+  renderChapter(id);
+}

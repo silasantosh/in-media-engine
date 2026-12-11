@@ -1,0 +1,170 @@
+{
+  "note": "Chapter videos for the SDG course. One entry per chapter: an opening picture with the chapter title and course line burned in, then the data cards. Each scene carries a fallback length in seconds; when a narration exists at public/voice/<id>/timings.json the scene lengths come from that narration instead. Sources are printed at the foot of every card and must be checked before a chapter renders. The last scene is the close card (logo, course line).",
+  "course": "Impact Connect Learn",
+  "tts": {
+    "language": "en-IN",
+    "speaker": "anushka",
+    "model": "bulbul:v3",
+    "sampleRate": 24000,
+    "note": "One Sarvam request per chapter for the whole script; scene lengths come from the narration. Speaker must be confirmed on the first run: an unaccepted speaker fails loudly instead of falling back."
+  },
+  "chapters": [
+    {
+      "id": "sdg1-ch01",
+      "sdg": 1,
+      "sdgName": "No Poverty",
+      "chapter": 1,
+      "course": "Impact Connect Learn",
+      "title": "The goal in India",
+      "picture": "pictures/sdg1-ch01.jpg",
+      "scenes": [
+        {
+          "type": "title",
+          "seconds": 4,
+          "heading": "The goal in India"
+        },
+        {
+          "type": "list",
+          "seconds": 11,
+          "heading": "Seven targets: five outcomes, two means",
+          "groups": [
+            {
+              "label": "OUTCOMES",
+              "items": [
+                {
+                  "num": "1.1",
+                  "text": "End extreme poverty"
+                },
+                {
+                  "num": "1.2",
+                  "text": "Halve poverty in all its dimensions"
+                },
+                {
+                  "num": "1.3",
+                  "text": "Social protection floors for everyone"
+                },
+                {
+                  "num": "1.4",
+                  "text": "Equal rights to land and economic resources"
+                },
+                {
+                  "num": "1.5",
+                  "text": "Resilience to shocks and disasters"
+                }
+              ]
+            },
+            {
+              "label": "MEANS",
+              "items": [
+                {
+                  "num": "1.a",
+                  "text": "Mobilise resources for poverty programmes"
+                },
+                {
+                  "num": "1.b",
+                  "text": "Policy frameworks that favour poor people and women"
+                }
+              ]
+            }
+          ],
+          "source": "Source: United Nations Sustainable Development Goal 1 targets. Target numbers as published."
+        },
+        {
+          "type": "dials",
+          "seconds": 8,
+          "heading": "Two measures, two answers, one country",
+          "unit": "per cent of people",
+          "dials": [
+            {
+              "value": 5.25,
+              "max": 15,
+              "display": "5.25%",
+              "label": "Money line",
+              "caption": "Below $3.00 a day, 2022-23",
+              "accent": "amber"
+            },
+            {
+              "value": 11.28,
+              "max": 15,
+              "display": "11.28%",
+              "label": "Deprivation",
+              "caption": "Multidimensional poverty, 2022-23",
+              "accent": "green"
+            }
+          ],
+          "note": "Same country, same year, different question",
+          "source": "Sources: World Bank line update June 2025; NITI Aayog National MPI, 2022-23."
+        },
+        {
+          "type": "bars",
+          "seconds": 9,
+          "heading": "Goal 1 score, 2023-24: a 53 point gap",
+          "max": 100,
+          "bars": [
+            {
+              "label": "Tamil Nadu",
+              "value": 92,
+              "tone": "green"
+            },
+            {
+              "label": "DNHDD",
+              "value": 89
+            },
+            {
+              "label": "Andhra Pradesh",
+              "value": 86
+            },
+            {
+              "label": "Punjab",
+              "value": 84
+            },
+            {
+              "label": "Uttarakhand",
+              "value": 83
+            },
+            {
+              "label": "Puducherry",
+              "value": 58
+            },
+            {
+              "label": "Uttar Pradesh",
+              "value": 57
+            },
+            {
+              "label": "Jharkhand",
+              "value": 56
+            },
+            {
+              "label": "Arunachal Pradesh",
+              "value": 49
+            },
+            {
+              "label": "Bihar",
+              "value": 39,
+              "tone": "amber"
+            }
+          ],
+          "stats": [
+            {
+              "value": "39",
+              "label": "Bihar",
+              "tone": "amber"
+            },
+            {
+              "value": "92",
+              "label": "Tamil Nadu",
+              "tone": "green"
+            }
+          ],
+          "note": "100 = the 2030 target is met",
+          "source": "Source: NITI Aayog, SDG India Index 2023-24, released 12 July 2024. Selected states."
+        },
+        {
+          "type": "close",
+          "seconds": 3,
+          "heading": "Impact Connect Learn"
+        }
+      ]
+    }
+  ]
+}

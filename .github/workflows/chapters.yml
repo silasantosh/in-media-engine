@@ -1,0 +1,93 @@
+# Chapter videos: one 16:9 chapter per entry in content/chapters.json.
+# One run covers every chapter; each chapter is its own job so it gets its own
+# video artifact and its own QA sheet. GitHub Actions is free on public repos.
+name: Chapter videos
+
+on:
+  workflow_dispatch:
+    inputs:
+      chapters:
+        description: 'Comma separated chapter ids (empty = every chapter)'
+        required: false
+        type: string
+      voice:
+        description: 'Make the narration with Sarvam before rendering'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chapter-videos
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Plan the chapters to render
+    runs-on: ubuntu-latest
+    outputs:
+      ids: ${{ steps.list.outputs.ids }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: List chapter ids
+        id: list
+        env:
+          ONLY: ${{ github.event.inputs.chapters }}
+        run: |
+          node -e "
+          const manifest = require('./content/chapters.json');
+          const only = (process.env.ONLY || '').split(',').map((s) => s.trim()).filter(Boolean);
+          const ids = manifest.chapters
+            .filter((c) => only.length === 0 || only.includes(c.id))
+            .map((c) => c.id);
+          if (ids.length === 0) {
+            console.error('No chapters matched the request');
+            process.exit(1);
+          }
+          console.log('ids=' + JSON.stringify(ids));
+          " >> "$GITHUB_OUTPUT"
+
+  render:
+    name: Render ${{ matrix.chapter }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        chapter: ${{ fromJSON(needs.plan.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit
+      - name: Narration
+        if: ${{ inputs.voice }}
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+        run: node scripts/chapter-voice.mjs --chapter ${{ matrix.chapter }}
+      - name: Render the chapter and build its QA sheet
+        run: node scripts/render-chapter.mjs ${{ matrix.chapter }}
+      - name: Upload the chapter video
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapter-${{ matrix.chapter }}
+          path: out/chapters/${{ matrix.chapter }}/*.mp4
+          retention-days: 7
+      - name: Upload the QA sheet and report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chapter-qa-${{ matrix.chapter }}
+          path: |
+            out/chapters/${{ matrix.chapter }}/*-sheet.png
+            out/chapters/${{ matrix.chapter }}/*.qa.json
+          retention-days: 14
+          if-no-files-found: warn
