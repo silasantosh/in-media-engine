@@ -107,9 +107,19 @@ export function renderChapter(id, outName = id) {
     ? timings.scenes.map((s) => s.frames)
     : chapter.scenes.map((scene) => Math.round(scene.seconds * FPS));
   const sampleSource = framesFromTimings ? 'narration timings' : 'manifest fallback seconds';
+  // A provisional timings file is a budget estimate written before any audio
+  // exists. Its lengths are not a measurement and its rate must never be
+  // reported as one, so it is labelled everywhere it shows up.
+  const durationEstimated = Boolean(timings?.provisional);
 
   console.log(
-    `Rendering ${id} (${hasNarration ? 'length from narration timings' : 'fallback seconds, no narration yet'})`,
+    `Rendering ${id} (${
+      durationEstimated
+        ? 'length from PROVISIONAL timings: this duration is an estimate, not a measured take'
+        : hasNarration
+          ? 'length from narration timings'
+          : 'fallback seconds, no narration yet'
+    })`,
   );
   // Use every core: a 58 second chapter renders in about 80 seconds on two.
   const concurrency = process.env.REMOTION_CONCURRENCY ?? String(Math.max(1, os.cpus().length));
@@ -161,14 +171,16 @@ export function renderChapter(id, outName = id) {
     // What the narration setting produced, so a pace choice can be repeated
     // exactly instead of re-guessed: the pace sent to Sarvam, and the measured
     // speaking rate of the audio the picture was cut to.
+    durationEstimated,
     pace: timings
       ? {
+          provisional: durationEstimated,
           pace: timings.pace ?? null,
           model: timings.model ?? null,
           speaker: timings.speaker ?? null,
           chars: timings.chars ?? null,
           spokenSeconds: timings.spokenSeconds ?? null,
-          charsPerSecond: timings.charsPerSecond ?? null,
+          charsPerSecond: durationEstimated ? null : (timings.charsPerSecond ?? null),
           gapSec: timings.gapSec ?? null,
           tailSec: timings.tailSec ?? null,
           audioSeconds: timings.durationSec ?? null,
@@ -188,6 +200,9 @@ export function renderChapter(id, outName = id) {
   fs.writeFileSync(path.join(dir, `${outName}.qa.json`), `${JSON.stringify(qa, null, 2)}\n`);
   console.log(`QA sheet: ${qa.sheet}`);
   console.log(`Duration ${qa.durationSeconds}s, ${qa.width}x${qa.height}, ${qa.fps} fps, audio ${qa.audio ? qa.audio.codec : 'none'}`);
+  if (qa.durationEstimated) {
+    console.log('Duration is an ESTIMATE from provisional timings, not a measured take: no audio was involved.');
+  }
   if (qa.pace?.audioSeconds && qa.pace.charsPerSecond) {
     console.log(
       `Pace ${qa.pace.pace} with ${qa.pace.speaker}: ${qa.pace.charsPerSecond} characters per second, ${qa.pace.audioSeconds}s of narration`,

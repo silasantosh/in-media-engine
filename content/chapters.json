@@ -5,20 +5,52 @@
     "language": "en-IN",
     "model": "bulbul:v3",
     "sampleRate": 24000,
-    "note": "Standing pace for the set: 0.77, which is take B, measured at 59.31 seconds on chapter 2 (11 Dec). One Sarvam request per scene, so each card holds through the pause after its own last word. gap is the silence after each scene; a scene may override it with its own \"gap\" to let a turn breathe. tail is the hold after the last word. Model stays bulbul:v3: v2 is retired and there is no fallback.",
+    "note": "0.77 is the pace of take B, the chapter 2 read he picked by ear (59.31 seconds on the v1 script). It is a starting point for the set, not a universal speed: a different script reads at a different rate at the same pace, so each chapter's pace is set by measuring its own take. One Sarvam request per scene, so each card holds through the pause after its own last word. gap is the silence after each scene; a scene may override it with its own \"gap\" to let a turn breathe. tail is the hold after the last word. Model stays bulbul:v3: v2 is retired and there is no fallback.",
     "speaker": "ishita",
     "pace": 0.77,
     "gap": 0.6,
     "tail": 1.0,
     "maxSeconds": 59,
-    "calibration": {
-      "pace": 0.77,
-      "charsPerSecond": 8.862,
-      "chars": 474,
-      "spokenSeconds": 53.49,
-      "videoSeconds": 59.31,
-      "source": "chapter 2, take B, ishita, bulbul:v3, 11 Dec 2026. Take A at pace 0.87 measured 10.025 chars per second over the same 474 characters, so duration scales as 1/pace."
-    }
+    "measuredTakes": [
+      {
+        "script": "chapter 2 v1, 474 characters",
+        "pace": 0.87,
+        "chars": 474,
+        "spokenSeconds": 47.28,
+        "charsPerSecond": 10.025,
+        "videoSeconds": 53.08,
+        "source": "sdg1-ch02-p0.87.qa-512a0f69.json, 11 Dec"
+      },
+      {
+        "script": "chapter 2 v1, 474 characters",
+        "pace": 0.77,
+        "chars": 474,
+        "spokenSeconds": 53.49,
+        "charsPerSecond": 8.862,
+        "videoSeconds": 59.31,
+        "source": "sdg1-ch02-p0.77.qa-3fc3b566.json, 11 Dec. This is take B, the one he picked by ear, so 0.77 is the pace of the take he approved."
+      },
+      {
+        "script": "chapter 2 v2 story, 464 characters",
+        "pace": 0.77,
+        "chars": 464,
+        "spokenSeconds": 41.77,
+        "charsPerSecond": 11.062,
+        "videoSeconds": 48.09,
+        "source": "CI render, 11 Dec, sdg1-ch02-p0.77.qa.json, read from the file by Main: model bulbul:v3, speaker ishita. Kept as the proof that the rate belongs to the script, not as a calibration: same voice, same model, same length as the row below, and 25 per cent faster."
+      },
+      {
+        "script": "chapter 2 v2 story, 464 characters",
+        "pace": 0.62,
+        "chars": 464,
+        "spokenSeconds": 53.07,
+        "charsPerSecond": 8.744,
+        "videoSeconds": 59.37,
+        "source": "CI render, 11 Dec, sdg1-ch02-p0.62.qa.json, read from the file by Main: model bulbul:v3, speaker ishita, audio 59.37s. The take delivered for his ear. 60 ms from take B's 59.31s, so 0.62 is the pace that reproduces the delivery he approved on this script."
+      }
+    ],
+    "rateNote": "Characters per second belongs to the script, not to the pace. The pace setting itself is linear and was measured on one text: 0.87 gave 10.025 and 0.77 gave 8.862 over the same 474 characters, a ratio of 1.13, which is 0.87/0.77. But scenes inside a single take measured between 6.3 and 13.3 characters per second, because commas, digits and sentence breaks decide how much silence the engine leaves. That is why the v2 story reads 25 per cent faster than v1 at the same 0.77. Never carry a rate from one script to another, and never report an estimated rate as a measured one: render the take, then measure it.",
+    "chapter2V2Pace": "0.62, measured: 464 characters read in 53.07 seconds of speech and a 59.37 second video, against take B's 59.31 seconds, so it is the delivery he approved. The same script at 0.77 ran 48.09 seconds, the speed he rejected. Pace itself reaches the engine correctly: 0.77 to 0.62 is a pace ratio of 1.24 and the speech times scale by 1.27."
   },
   "chapters": [
     {

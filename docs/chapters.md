@@ -78,10 +78,13 @@ next sentence.
 
 `--pace` is a rate multiplier sent to Sarvam, never a time-stretch applied
 afterwards: 1.0 is normal, lower is slower, and a slower read has real pauses
-rather than stretched audio. The standing pace for this set is **0.77**, which
-is the take he picked by ear on chapter 2 (59.31 seconds). No chapter is rendered
-at another pace. `--out-name` on the render keeps two takes of the
-same chapter side by side, for a pace comparison.
+rather than stretched audio. The pace he approved by ear is **0.77**, the one
+that produced take B on chapter 2 (59.31 seconds). That is a starting point, not
+a universal speed: the same 0.77 on the rewritten v2 story came out at 11.06
+characters per second and a 48 second video, which is the fast read he rejected.
+A script that reads faster at 0.77 gets a lower pace of its own, measured from
+its take. `--out-name` on the render keeps two takes of the same chapter side by
+side, for a pace comparison.
 
 ### Holds that let a scene breathe
 
@@ -99,31 +102,49 @@ before it is rendered rather than after.
 
 ### What a pace number means
 
-Measured on chapter 2, ishita, bulbul:v3, 474 characters of script:
+Three measured takes on chapter 2, ishita, bulbul:v3:
 
-| pace | speech | video | characters per second |
-| ---- | ------ | ----- | --------------------- |
-| 0.87 | 47.28s | 53.08s | 10.025 |
-| 0.77 | 53.49s | 59.31s | 8.862 |
+| script | pace | speech | video | characters per second |
+| ------ | ---- | ------ | ----- | --------------------- |
+| v1, 474 characters | 0.87 | 47.28s | 53.08s | 10.025 |
+| v1, 474 characters | 0.77 | 53.49s | 59.31s | 8.862 |
+| v2 story, 464 characters | 0.77 | 41.77s | 48.09s | 11.062 |
+| v2 story, 464 characters | 0.62 | 53.07s | 59.37s | 8.744 |
 
-The two takes have the same script and the ratio of their speech lengths is
-1.131, which is exactly 0.87 / 0.77. So Sarvam's `pace` is a plain rate
-multiplier: duration scales as 1 / pace, and the speaking rate scales with pace.
-At 0.77 the engine reads **8.862 characters per second**.
+The first two rows are one text at two paces, and the ratio of their speech
+lengths is 1.131, which is exactly 0.87 / 0.77. So Sarvam's `pace` is a plain
+rate multiplier: duration scales as 1 / pace, and the speaking rate scales with
+pace.
 
-Planning rule, before a character is spent:
+The third row is the trap. Same pace, same speaker and model, a different
+script, and the read is 25 per cent faster. The fourth row is the answer to it:
+the same script at 0.62 lands at 59.37 seconds, 60 ms from take B's 59.31,
+which is the delivery he approved. Characters per second belongs to
+the text, not to the pace: inside take B the individual scenes measured between
+6.3 and 13.3 characters per second, a factor of two, because commas, digits and
+sentence breaks decide how much silence the engine leaves around them. A short
+story with short sentences therefore reads much faster at the same setting.
 
-```
-speech seconds = characters / (8.862 x pace / 0.77)
-video seconds  = speech seconds + scene holds + tail
-```
+So there is no single planning rate, and no figure is carried from one script to
+another:
 
-For this set's 59 second budget with eight scenes at the 0.6s default hold and a
-1s tail, the script can carry about 471 characters. Chapter 2's 474 came out at
-59.31s, which is why the rewrite needs to be a few characters shorter or lose
-one hold. The voice step prints this estimate before it calls Sarvam and warns
-when it is over budget, then reports the measured rate against the recorded
-calibration afterwards.
+- A take is the only measurement. Render it, then read `charsPerSecond` from
+  `timings.json` or the qa file.
+- To hit a target length on a script that has a take, use that take's own rate:
+  `new pace = old pace x (spoken seconds now / spoken seconds wanted)`. Scene
+  holds and the tail are added on top and do not scale with pace.
+- On a script with no take yet, the duration is unknown. The voice step says so
+  instead of printing an estimate from another chapter's rate, and it never
+  reports a figure it did not measure from audio.
+- A `timings.json` marked `provisional` is a budget guess written before any
+  audio exists. The render labels that run as an estimate and leaves the rate
+  empty, so an estimated duration can never be mistaken for a measured one.
+
+Chapter 2's v2 story needed exactly that: 464 characters measured 11.062 at
+0.77 and 8.744 at 0.62, so the pace for the take he heard is 0.62, and 59.37
+seconds of video against take B's 59.31. The rate moved with the pace by 1.27
+where the pace ratio was 1.24, so the setting itself is sound; the script was
+what had changed.
 
 A pace is only repeatable if the pipeline records what it produced. Every voice
 run writes the measured speaking rate into `timings.json`: the characters of

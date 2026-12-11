@@ -113,22 +113,32 @@ const probeDuration = (file) =>
     ).trim(),
   );
 
-// Pre-flight estimate from the recorded calibration, before a character is
-// spent: speech seconds = characters / (reference rate x pace / reference pace).
-const calibration = tts.calibration;
-if (calibration?.charsPerSecond && calibration?.pace) {
-  const rate = calibration.charsPerSecond * (pace / calibration.pace);
-  const sceneGaps = chapter.scenes.reduce((sum, scene) => sum + Number(scene.gap ?? gap), 0);
-  const estimate = needed / rate + sceneGaps + tail;
-  const limit = maxSeconds > 0 ? ` of a ${maxSeconds}s budget` : '';
+// Pre-flight: what a take of this script is likely to cost. Only a take of
+// this same script counts as evidence. Characters per second is a property of
+// the text, not of the pace: at one pace, scenes of a single take measured
+// between 6.3 and 13.3 characters per second, because commas, digits and
+// sentence breaks set how much silence the engine inserts. So a rate measured
+// on a different script is not used here, and no figure is printed that was
+// not measured from audio.
+const previousFile = path.join(dir, 'timings.json');
+const previous =
+  fs.existsSync(previousFile) && !JSON.parse(fs.readFileSync(previousFile, 'utf8')).provisional
+    ? JSON.parse(fs.readFileSync(previousFile, 'utf8'))
+    : null;
+const sceneGaps = chapter.scenes.reduce((sum, scene) => sum + Number(scene.gap ?? gap), 0);
+const limit = maxSeconds > 0 ? ` of a ${maxSeconds}s budget` : '';
+if (previous?.charsPerSecond && previous?.chars === needed && previous?.pace === pace) {
+  const estimate = needed / previous.charsPerSecond + sceneGaps + tail;
   console.log(
-    `${id}: estimate ${estimate.toFixed(1)}s${limit} at ${rate.toFixed(2)} characters per second (${needed} characters + ${sceneGaps.toFixed(1)}s of holds + ${tail}s tail)`,
+    `${id}: this exact script measured ${previous.charsPerSecond} characters per second at pace ${pace}, so expect about ${estimate.toFixed(1)}s${limit} (${needed} characters + ${sceneGaps.toFixed(1)}s of holds + ${tail}s tail)`,
   );
   if (maxSeconds > 0 && estimate > maxSeconds) {
-    console.warn(
-      `${id}: ESTIMATED OVER BUDGET by ${(estimate - maxSeconds).toFixed(1)}s. About ${Math.floor((estimate - maxSeconds) * rate)} characters too many, or trim a scene gap. Continuing, because the measured result is what counts.`,
-    );
+    console.warn(`${id}: ESTIMATED OVER BUDGET by ${(estimate - maxSeconds).toFixed(1)}s. Trim characters or a scene gap.`);
   }
+} else {
+  console.log(
+    `${id}: no measured take of this script yet, so its duration is unknown until the audio exists (${needed} characters + ${sceneGaps.toFixed(1)}s of holds + ${tail}s tail${limit}). A rate from another script is not used.`,
+  );
 }
 
 console.log(`${id}: ${lines.length} scenes, ${needed} characters, speaker ${speaker}, pace ${pace}, gap ${gap}s`);
@@ -232,6 +242,7 @@ fs.writeFileSync(
   path.join(dir, 'timings.json'),
   `${JSON.stringify(
     {
+      provisional: false,
       audioFile: `voice/${id}/voiceover.wav`,
       listeningFile: `voice/${id}/voiceover-listening.mp3`,
       fps: FPS,
@@ -261,9 +272,11 @@ console.log(`${id}: ${pieces.length} scenes, audio ${totalAudio.toFixed(2)}s, vi
 if (maxSeconds > 0 && videoSeconds > maxSeconds) {
   console.warn(`${id}: OVER BUDGET by ${(videoSeconds - maxSeconds).toFixed(2)}s (limit ${maxSeconds}s). Shorten a scene gap or the script before rendering this take.`);
 }
-console.log(`${id}: pace ${pace} reads ${charsPerSecond} characters per second (${needed} characters in ${spokenSeconds.toFixed(2)}s of speech)`);
-if (calibration?.charsPerSecond) {
-  const drift = charsPerSecond / calibration.charsPerSecond;
-  console.log(`${id}: measured rate is ${drift.toFixed(3)}x the recorded calibration at pace ${calibration.pace}`);
+console.log(`${id}: pace ${pace} reads ${charsPerSecond} characters per second on THIS script (${needed} characters in ${spokenSeconds.toFixed(2)}s of speech). The figure belongs to this text, not to the pace.`);
+if (previous?.charsPerSecond) {
+  const drift = charsPerSecond / previous.charsPerSecond;
+  console.log(
+    `${id}: same script as the last take measured ${previous.charsPerSecond} characters per second at pace ${previous.pace}, so this take is ${drift.toFixed(3)}x that rate`,
+  );
 }
 console.log(`${id}: ${needed} characters, committed usage stays ${used} of ${RESERVE} until usage/usage.json is updated by hand`);
