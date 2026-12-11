@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "voice-compare/1",
+  "title": "Which voice reads the series",
+  "kicker": "IMPACT CONNECT LEARN · SDG 1 · VOICE TEST",
+  "text": "In Bihar, a woman asks her panchayat for work. Her state received 262 crore rupees of CSR.",
+  "footNote": "Same eleven seconds of the chapter 2 script, pace 0.62, three voices. Only the voice changes.",
+  "language": "en-IN",
+  "model": "bulbul:v3",
+  "sampleRate": 24000,
+  "pace": 0.62,
+  "leadInSec": 1.8,
+  "gapSec": 1.6,
+  "tailSec": 2.2,
+  "voices": [
+    {"label": "A", "speaker": "ritu"},
+    {"label": "B", "speaker": "priya"},
+    {"label": "C", "speaker": "neha"}
+  ]
+}
