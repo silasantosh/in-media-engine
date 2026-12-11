@@ -48,15 +48,15 @@ export function checkChapter(chapter) {
 
 function probe(file) {
   const raw = execFileSync(
-    'ffprobe',
-    ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
+    'npx',
+    ['remotion', 'ffprobe', '-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
     {encoding: 'utf8'},
   );
   return JSON.parse(raw);
 }
 
 function extractFrame(mp4, seconds, out) {
-  execFileSync('ffmpeg', [
+  execFileSync('npx', ['remotion', 'ffmpeg',
     '-v', 'error',
     '-ss', String(seconds),
     '-i', mp4,
@@ -66,26 +66,22 @@ function extractFrame(mp4, seconds, out) {
   ]);
 }
 
-function contactSheet(cells, out) {
-  const cols = 2;
-  const rows = Math.ceil(cells.length / cols);
-  const args = [];
-  cells.forEach((cell) => args.push('-i', cell));
-  for (let i = cells.length; i < cols * rows; i += 1) {
-    args.push('-f', 'lavfi', '-i', 'color=c=0xFAFCFA:s=960x540');
-  }
-  const layout = [];
-  for (let i = 0; i < cols * rows; i += 1) {
-    layout.push(`${(i % cols) * 960}_${Math.floor(i / cols) * 540}`);
-  }
-  const inputs = Array.from({length: cols * rows}, (_, i) => `[${i}:v]`).join('');
-  args.push(
-    '-filter_complex',
-    `${inputs}xstack=inputs=${cols * rows}:layout=${layout.join('|')}`,
-    '-frames:v', '1',
-    '-y', out,
+function contactSheet(cells, out, id, title) {
+  // Remotion's bundled ffmpeg has no stacking filter, so the grid is drawn by
+  // Remotion itself: the frames are copied under public/ and a one-frame
+  // composition lays them out and renders a still.
+  const staged = path.join(ROOT, 'public/qa', id);
+  fs.mkdirSync(staged, {recursive: true});
+  const rel = cells.map((cell) => {
+    const name = path.basename(cell);
+    fs.copyFileSync(cell, path.join(staged, name));
+    return `qa/${id}/${name}`;
+  });
+  execFileSync(
+    'npx',
+    ['remotion', 'still', 'src/sheet.tsx', 'Sheet', out, `--props=${JSON.stringify({title: title || id, cells: rel})}`],
+    {stdio: 'inherit'},
   );
-  execFileSync('ffmpeg', ['-v', 'error', ...args]);
 }
 
 export function renderChapter(id, outName = id) {
@@ -137,7 +133,7 @@ export function renderChapter(id, outName = id) {
     cells.push(cell);
   });
   const sheet = path.join(dir, `${outName}-sheet.png`);
-  contactSheet(cells, sheet);
+  contactSheet(cells, sheet, id, chapter.title);
 
   const qa = {
     id: outName,
