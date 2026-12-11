@@ -23,6 +23,10 @@ on:
         description: 'Generate narration with Sarvam first'
         type: boolean
         default: false
+      pace:
+        description: 'Speaking rate for the narration, 1.0 is normal, lower is slower'
+        required: false
+        default: '1.0'
       samples:
         description: 'Only make the voice samples for chapter 2 (no render)'
         type: boolean
@@ -103,16 +107,16 @@ jobs:
 
       - name: Narration
         if: ${{ inputs.voice }}
-        run: node scripts/chapter-voice.mjs --chapter ${{ matrix.chapter }}
+        run: node scripts/chapter-voice.mjs --chapter ${{ matrix.chapter }} --pace ${{ inputs.pace }}
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
 
       - name: Render
-        run: node scripts/render-chapter.mjs ${{ matrix.chapter }}
+        run: node scripts/render-chapter.mjs ${{ matrix.chapter }} --out-name ${{ matrix.chapter }}-p${{ inputs.pace }}
 
       - uses: actions/upload-artifact@v4
         with:
-          name: chapter-${{ matrix.chapter }}
+          name: chapter-${{ matrix.chapter }}-p${{ inputs.pace }}
           path: |
-            out/chapters/${{ matrix.chapter }}/
+            out/chapters/${{ matrix.chapter }}-p${{ inputs.pace }}/
           if-no-files-found: error

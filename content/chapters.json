@@ -3,10 +3,13 @@
   "course": "Impact Connect Learn",
   "tts": {
     "language": "en-IN",
-    "speaker": "ishita",
     "model": "bulbul:v3",
     "sampleRate": 24000,
-    "note": "One Sarvam request per chapter for the whole script; scene lengths come from the narration. The speaker is chosen by ear and set here once picked. A chapter with no speaker fails loudly instead of guessing, and the model stays bulbul:v3: v2 is retired and there is no fallback to it anywhere."
+    "note": "One Sarvam request per scene, so each card holds through the pause after its own last word. pace is a rate multiplier sent to Sarvam (1.0 normal, lower is slower); gap is the silence after each scene, tail the hold at the end. The speaker is chosen by ear and set here once picked. Model stays bulbul:v3: v2 is retired and there is no fallback.",
+    "speaker": "ishita",
+    "pace": 1.0,
+    "gap": 0.6,
+    "tail": 1.0
   },
   "chapters": [
     {

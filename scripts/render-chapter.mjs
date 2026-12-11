@@ -47,18 +47,16 @@ export function checkChapter(chapter) {
 }
 
 function probe(file) {
-  // ffprobe through remotion's bundled binary, the same way tts.mjs does it:
-  // the runner has no bare ffprobe/ffmpeg on PATH, only the ones remotion ships.
   const raw = execFileSync(
-    'npx',
-    ['remotion', 'ffprobe', '-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
+    'ffprobe',
+    ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
     {encoding: 'utf8'},
   );
   return JSON.parse(raw);
 }
 
 function extractFrame(mp4, seconds, out) {
-  execFileSync('npx', ['remotion', 'ffmpeg',
+  execFileSync('ffmpeg', [
     '-v', 'error',
     '-ss', String(seconds),
     '-i', mp4,
@@ -68,33 +66,39 @@ function extractFrame(mp4, seconds, out) {
   ]);
 }
 
-function contactSheet(cells, out, id, title) {
-  // Remotion's bundled ffmpeg has no stacking filter, so the grid is drawn by
-  // Remotion itself: the frames are copied under public/ and a one-frame
-  // composition lays them out and renders a still.
-  const staged = path.join(ROOT, 'public/qa', id);
-  fs.mkdirSync(staged, {recursive: true});
-  const rel = cells.map((cell) => {
-    const name = path.basename(cell);
-    fs.copyFileSync(cell, path.join(staged, name));
-    return `qa/${id}/${name}`;
-  });
-  execFileSync(
-    'npx',
-    ['remotion', 'still', 'src/sheet.tsx', 'Sheet', out, `--props=${JSON.stringify({title: title || id, cells: rel})}`],
-    {stdio: 'inherit'},
+function contactSheet(cells, out) {
+  const cols = 2;
+  const rows = Math.ceil(cells.length / cols);
+  const args = [];
+  cells.forEach((cell) => args.push('-i', cell));
+  for (let i = cells.length; i < cols * rows; i += 1) {
+    args.push('-f', 'lavfi', '-i', 'color=c=0xFAFCFA:s=960x540');
+  }
+  const layout = [];
+  for (let i = 0; i < cols * rows; i += 1) {
+    layout.push(`${(i % cols) * 960}_${Math.floor(i / cols) * 540}`);
+  }
+  const inputs = Array.from({length: cols * rows}, (_, i) => `[${i}:v]`).join('');
+  args.push(
+    '-filter_complex',
+    `${inputs}xstack=inputs=${cols * rows}:layout=${layout.join('|')}`,
+    '-frames:v', '1',
+    '-y', out,
   );
+  execFileSync('ffmpeg', ['-v', 'error', ...args]);
 }
 
-export function renderChapter(id) {
+export function renderChapter(id, outName = id) {
   const manifest = loadManifest();
   const chapter = manifest.chapters.find((c) => c.id === id);
   if (!chapter) fail(`unknown chapter ${id}`);
   checkChapter(chapter);
 
-  const dir = path.join(ROOT, 'out/chapters', id);
+  // Two takes of the same chapter (a pace comparison, for instance) live side by
+  // side: out/chapters/<outName>/<outName>.mp4.
+  const dir = path.join(ROOT, 'out/chapters', outName);
   fs.mkdirSync(dir, {recursive: true});
-  const mp4 = path.join(dir, `${id}.mp4`);
+  const mp4 = path.join(dir, `${outName}.mp4`);
   const timingsFile = path.join(ROOT, 'public/voice', id, 'timings.json');
   const hasNarration = fs.existsSync(timingsFile);
   const timings = hasNarration ? JSON.parse(fs.readFileSync(timingsFile, 'utf8')) : null;
@@ -132,11 +136,12 @@ export function renderChapter(id) {
     extractFrame(mp4, mid.toFixed(2), cell);
     cells.push(cell);
   });
-  const sheet = path.join(dir, `${id}-sheet.png`);
-  contactSheet(cells, sheet, id, chapter.title);
+  const sheet = path.join(dir, `${outName}-sheet.png`);
+  contactSheet(cells, sheet);
 
   const qa = {
-    id,
+    id: outName,
+    chapterId: id,
     title: chapter.title,
     file: path.relative(ROOT, mp4),
     bytes: fs.statSync(mp4).size,
@@ -160,7 +165,7 @@ export function renderChapter(id) {
     sheet: path.relative(ROOT, sheet),
     checkedAt: new Date().toISOString(),
   };
-  fs.writeFileSync(path.join(dir, `${id}.qa.json`), `${JSON.stringify(qa, null, 2)}\n`);
+  fs.writeFileSync(path.join(dir, `${outName}.qa.json`), `${JSON.stringify(qa, null, 2)}\n`);
   console.log(`QA sheet: ${qa.sheet}`);
   console.log(`Duration ${qa.durationSeconds}s, ${qa.width}x${qa.height}, ${qa.fps} fps, audio ${qa.audio ? qa.audio.codec : 'none'}`);
   return qa;
@@ -169,6 +174,8 @@ export function renderChapter(id) {
 const invokedDirectly = process.argv[1] && process.argv[1].endsWith('render-chapter.mjs');
 if (invokedDirectly) {
   const id = process.argv[2];
+  const flag = process.argv.indexOf('--out-name');
+  const outName = flag > -1 ? process.argv[flag + 1] : id;
   if (!id) fail('pass a chapter id, for example: node scripts/render-chapter.mjs sdg1-ch01');
-  renderChapter(id);
+  renderChapter(id, outName);
 }

@@ -66,8 +66,20 @@ follows the words.
 ## Narration
 
 ```bash
-node scripts/chapter-voice.mjs --chapter sdg1-ch02   # needs SARVAM_API_KEY
+node scripts/chapter-voice.mjs --chapter sdg1-ch02 --pace 0.87   # needs SARVAM_API_KEY
 ```
+
+One request per scene, not one per chapter. That is what lets a card hold
+through the pause after its own last word: each scene gets its own audio, the
+pieces are joined with a fixed `--gap` (0.6s by default) and a `--tail` hold at
+the end, and `timings.json` records the measured length of every piece. The
+picture therefore follows the voice exactly, and no card is cut on top of the
+next sentence.
+
+`--pace` is a rate multiplier sent to Sarvam, never a time-stretch applied
+afterwards: 1.0 is normal, lower is slower, and a slower read has real pauses
+rather than stretched audio. `--out-name` on the render keeps two takes of the
+same chapter side by side, for a pace comparison.
 
 One Sarvam request per chapter (`bulbul:v3`, `en-IN`, 24 kHz). The speaker is set
 in `tts` once it is picked by ear; a chapter with no speaker fails loudly. v2 is
