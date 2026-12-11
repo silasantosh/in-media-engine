@@ -1,0 +1,49 @@
+name: voice-compare
+
+# One line of the chapter script, read three times in three voices at one pace,
+# cut into a single labelled video, so a voice can be chosen in one watch.
+#
+# Needs the SARVAM_API_KEY repository secret. Costs the length of the line times
+# three; the step prints the characters spent.
+
+on:
+  workflow_dispatch:
+    inputs:
+      pace:
+        description: 'Speaking rate, the same for all three voices'
+        required: false
+        default: '0.62'
+      speakers:
+        description: 'Three speaker names, comma separated, in A B C order'
+        required: false
+        default: 'ritu,priya,neha'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+      - name: Takes
+        run: node scripts/voice-compare.mjs --pace ${{ inputs.pace }} --speakers ${{ inputs.speakers }}
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - name: Render
+        run: node scripts/render-voice-compare.mjs --out-name voice-compare-p${{ inputs.pace }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-compare
+          path: |
+            out/voice-compare/voice-compare-p${{ inputs.pace }}.mp4
+            out/voice-compare/voice-compare-p${{ inputs.pace }}.qa.json
+            public/voice/voice-compare/voiceover-listening.mp3
+          if-no-files-found: error
