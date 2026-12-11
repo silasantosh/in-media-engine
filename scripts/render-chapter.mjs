@@ -58,14 +58,14 @@ function probe(file) {
 }
 
 function extractFrame(mp4, seconds, out) {
-  execFileSync('npx', ['remotion', 'ffmpeg', [
+  execFileSync('npx', ['remotion', 'ffmpeg',
     '-v', 'error',
     '-ss', String(seconds),
     '-i', mp4,
     '-frames:v', '1',
     '-vf', 'scale=960:540',
     '-y', out,
-  ]]);
+  ]);
 }
 
 function contactSheet(cells, out) {
@@ -87,7 +87,7 @@ function contactSheet(cells, out) {
     '-frames:v', '1',
     '-y', out,
   );
-  execFileSync('npx', ['remotion', 'ffmpeg', ['-v', 'error', ...args]]);
+  execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', ...args]);
 }
 
 export function renderChapter(id) {
