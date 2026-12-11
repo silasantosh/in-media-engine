@@ -1,0 +1,387 @@
+{
+  "note": "Chapter videos for the SDG course. One entry per chapter: an opening picture with the chapter title and course line burned in, then the data cards, then a close. Each scene carries a fallback length in seconds; when a narration exists at public/voice/<id>/timings.json the scene lengths come from that narration instead. Sources are printed at the foot of every card and must be checked before a chapter renders.",
+  "course": "Impact Connect Learn",
+  "tts": {
+    "language": "en-IN",
+    "speaker": "anushka",
+    "model": "bulbul:v3",
+    "sampleRate": 24000,
+    "note": "One Sarvam request per chapter for the whole script; scene lengths come from the narration. The speaker must be confirmed on the first run: an unaccepted speaker fails loudly instead of falling back."
+  },
+  "chapters": [
+    {
+      "id": "sdg1-ch01",
+      "sdg": 1,
+      "sdgName": "No Poverty",
+      "chapter": 1,
+      "course": "Impact Connect Learn",
+      "title": "The goal in India",
+      "scenes": [
+        {
+          "type": "title",
+          "seconds": 4,
+          "heading": "The goal in India"
+        },
+        {
+          "type": "list",
+          "seconds": 11,
+          "heading": "Seven targets: five outcomes, two means",
+          "groups": [
+            {
+              "label": "OUTCOMES",
+              "items": [
+                {
+                  "num": "1.1",
+                  "text": "End extreme poverty"
+                },
+                {
+                  "num": "1.2",
+                  "text": "Halve poverty in all its dimensions"
+                },
+                {
+                  "num": "1.3",
+                  "text": "Social protection floors for everyone"
+                },
+                {
+                  "num": "1.4",
+                  "text": "Equal rights to land and economic resources"
+                },
+                {
+                  "num": "1.5",
+                  "text": "Resilience to shocks and disasters"
+                }
+              ]
+            },
+            {
+              "label": "MEANS",
+              "items": [
+                {
+                  "num": "1.a",
+                  "text": "Mobilise resources for poverty programmes"
+                },
+                {
+                  "num": "1.b",
+                  "text": "Policy frameworks that favour poor people and women"
+                }
+              ]
+            }
+          ],
+          "source": "Source: United Nations Sustainable Development Goal 1 targets. Target numbers as published."
+        },
+        {
+          "type": "dials",
+          "seconds": 8,
+          "heading": "Two measures, two answers, one country",
+          "unit": "per cent of people",
+          "dials": [
+            {
+              "value": 5.25,
+              "max": 15,
+              "display": "5.25%",
+              "label": "Money line",
+              "caption": "Below $3.00 a day, 2022-23",
+              "accent": "amber"
+            },
+            {
+              "value": 11.28,
+              "max": 15,
+              "display": "11.28%",
+              "label": "Deprivation",
+              "caption": "Multidimensional poverty, 2022-23",
+              "accent": "green"
+            }
+          ],
+          "note": "Same country, same year, different question",
+          "source": "Sources: World Bank line update June 2025; NITI Aayog National MPI, 2022-23."
+        },
+        {
+          "type": "bars",
+          "seconds": 9,
+          "heading": "Goal 1 score, 2023-24: a 53 point gap",
+          "max": 100,
+          "bars": [
+            {
+              "label": "Tamil Nadu",
+              "value": 92,
+              "tone": "green"
+            },
+            {
+              "label": "DNHDD",
+              "value": 89
+            },
+            {
+              "label": "Andhra Pradesh",
+              "value": 86
+            },
+            {
+              "label": "Punjab",
+              "value": 84
+            },
+            {
+              "label": "Uttarakhand",
+              "value": 83
+            },
+            {
+              "label": "Puducherry",
+              "value": 58
+            },
+            {
+              "label": "Uttar Pradesh",
+              "value": 57
+            },
+            {
+              "label": "Jharkhand",
+              "value": 56
+            },
+            {
+              "label": "Arunachal Pradesh",
+              "value": 49
+            },
+            {
+              "label": "Bihar",
+              "value": 39,
+              "tone": "amber"
+            }
+          ],
+          "stats": [
+            {
+              "value": "39",
+              "label": "Bihar",
+              "tone": "amber"
+            },
+            {
+              "value": "92",
+              "label": "Tamil Nadu",
+              "tone": "green"
+            }
+          ],
+          "note": "100 = the 2030 target is met",
+          "source": "Source: NITI Aayog, SDG India Index 2023-24, released 12 July 2024. Selected states."
+        },
+        {
+          "type": "close",
+          "seconds": 3,
+          "heading": "Impact Connect Learn"
+        }
+      ]
+    },
+    {
+      "id": "sdg1-ch02",
+      "sdg": 1,
+      "sdgName": "No Poverty",
+      "chapter": 2,
+      "course": "Impact Connect Learn",
+      "title": "Who works on it, state by state",
+      "scenes": [
+        {
+          "type": "title",
+          "seconds": 3.9,
+          "heading": "Who works on it, state by state",
+          "narration": "Chapter two: who works on poverty, state by state."
+        },
+        {
+          "type": "list",
+          "seconds": 4.3,
+          "heading": "Two public registers show the work",
+          "groups": [
+            {
+              "items": [
+                {
+                  "text": "csr.gov.in: every CSR project a company files"
+                },
+                {
+                  "text": "NGO Darpan: every registered non-profit"
+                },
+                {
+                  "text": "Both are free and open to anyone"
+                }
+              ]
+            }
+          ],
+          "source": "Sources: MCA, csr.gov.in; NITI Aayog, NGO Darpan (ngodarpan.gov.in).",
+          "narration": "Two public registers show the work: csr.gov.in and NGO Darpan."
+        },
+        {
+          "type": "bars",
+          "seconds": 5.2,
+          "heading": "Goal 1 score, 2023-24",
+          "max": 100,
+          "bars": [
+            {
+              "label": "Tamil Nadu",
+              "value": 92,
+              "tone": "green"
+            },
+            {
+              "label": "Rajasthan",
+              "value": 82
+            },
+            {
+              "label": "Gujarat",
+              "value": 75
+            },
+            {
+              "label": "Maharashtra",
+              "value": 69
+            },
+            {
+              "label": "Uttar Pradesh",
+              "value": 57
+            },
+            {
+              "label": "Bihar",
+              "value": 39,
+              "tone": "amber"
+            }
+          ],
+          "stats": [
+            {
+              "value": "92",
+              "label": "Tamil Nadu",
+              "tone": "green"
+            },
+            {
+              "value": "39",
+              "label": "Bihar",
+              "tone": "amber"
+            }
+          ],
+          "note": "100 = the 2030 target is met",
+          "source": "Source: NITI Aayog, SDG India Index 2023-24, released 12 July 2024.",
+          "narration": "On Goal 1 in 2023-24, Tamil Nadu scored 92 and Bihar 39."
+        },
+        {
+          "type": "bars",
+          "seconds": 5.7,
+          "heading": "CSR received in 2023-24, rupees crore",
+          "max": 7000,
+          "bars": [
+            {
+              "label": "Maharashtra",
+              "value": 6283.97,
+              "tone": "green"
+            },
+            {
+              "label": "Gujarat",
+              "value": 2780.14
+            },
+            {
+              "label": "Karnataka",
+              "value": 2328.53
+            },
+            {
+              "label": "Tamil Nadu",
+              "value": 2055.31
+            },
+            {
+              "label": "Uttar Pradesh",
+              "value": 1590.66
+            },
+            {
+              "label": "Bihar",
+              "value": 261.62,
+              "tone": "amber"
+            }
+          ],
+          "stats": [
+            {
+              "value": "6,284",
+              "label": "Maharashtra",
+              "tone": "green"
+            },
+            {
+              "value": "262",
+              "label": "Bihar",
+              "tone": "amber"
+            }
+          ],
+          "source": "Source: MCA, state-wise CSR FY 2023-24, Lok Sabha USQ 2457, 3 August 2026.",
+          "narration": "CSR money does not follow the score: Maharashtra got 6,284 crore, Bihar 262."
+        },
+        {
+          "type": "dials",
+          "seconds": 4.8,
+          "heading": "One rupee in five has no state",
+          "unit": "per cent of CSR",
+          "dials": [
+            {
+              "value": 20,
+              "max": 100,
+              "display": "20%",
+              "label": "No state named",
+              "caption": "Filed as PAN India, FY 2023-24",
+              "accent": "amber"
+            },
+            {
+              "value": 80,
+              "max": 100,
+              "display": "80%",
+              "label": "A state named",
+              "caption": "FY 2023-24",
+              "accent": "green"
+            }
+          ],
+          "note": "7,066.44 of 35,917.98 crore",
+          "source": "Source: MCA, USQ 2457, 3 August 2026. 7,066.44 of 35,917.98 crore, 19.7 per cent.",
+          "narration": "Another 7,066 crore had no state named: one rupee in five."
+        },
+        {
+          "type": "list",
+          "seconds": 4.8,
+          "heading": "Read the two columns together",
+          "labelWidth": 330,
+          "labelTone": "forest",
+          "textTone": "amber",
+          "groups": [
+            {
+              "items": [
+                {
+                  "num": "Tamil Nadu",
+                  "text": "92 · ₹2,055 crore"
+                },
+                {
+                  "num": "Uttar Pradesh",
+                  "text": "57 · ₹1,591 crore"
+                },
+                {
+                  "num": "Bihar",
+                  "text": "39 · ₹262 crore"
+                }
+              ]
+            }
+          ],
+          "source": "Sources: NITI Aayog SDG India Index 2023-24; MCA, USQ 2457, 3 August 2026.",
+          "narration": "High score with less money, low score with more: both happen."
+        },
+        {
+          "type": "list",
+          "seconds": 4.3,
+          "heading": "Build the list yourself",
+          "groups": [
+            {
+              "items": [
+                {
+                  "text": "Search CSR projects by state on csr.gov.in"
+                },
+                {
+                  "text": "Look the organisation up on Darpan"
+                },
+                {
+                  "text": "District-wise CSR: not published"
+                }
+              ]
+            }
+          ],
+          "source": "Source: MCA, csr.gov.in and USQ 2457. MCA publishes state-wise, not district-wise, totals.",
+          "narration": "No district-wise split is published, so build your own list."
+        },
+        {
+          "type": "close",
+          "seconds": 3.5,
+          "heading": "Then verify it on the organisation's own documents",
+          "narration": "Then verify it on the organisation's own documents."
+        }
+      ]
+    }
+  ]
+}
