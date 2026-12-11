@@ -146,6 +146,31 @@ seconds of video against take B's 59.31. The rate moved with the pace by 1.27
 where the pace ratio was 1.24, so the setting itself is sound; the script was
 what had changed.
 
+### Pace is per voice, not per series
+
+The same line at the same pace reads at very different speeds in different
+voices. Measured 11 Dec on the voice comparison, 90 characters at pace 0.62,
+bulbul:v3 en-IN:
+
+| voice | speech | characters per second | pace for 59 s | characters that fit 59 s |
+| ----- | ------ | --------------------- | ------------- | ------------------------ |
+| ritu | 11.13s | 8.09 | 0.68 | about 426 |
+| priya | 12.78s | 7.04 | 0.78 | about 371 |
+| neha | 15.23s | 5.91 | 0.92 | about 311 |
+| ishita | 11.40s | 8.744 | 0.62 | about 420 |
+
+A pace chosen for one voice means nothing for another, and the character budget
+moves with it. Set the pace from the chosen voice's own take, exactly as the
+rate is measured from its own script.
+
+### Deferred fixes from the voice comparison
+
+Two defects in the comparison renderer, both record only, to fold into the next
+real chapter render rather than a rebuild: `scripts/render-voice-compare.mjs`
+reads the first stream for the audio codec and so reports h264 for an aac track,
+and the footnote in `content/voice-compare.json` still says eleven seconds when
+the three takes run 11.1, 12.8 and 15.2.
+
 A pace is only repeatable if the pipeline records what it produced. Every voice
 run writes the measured speaking rate into `timings.json`: the characters of
 script, the seconds of actual speech, and `charsPerSecond`. The render copies
