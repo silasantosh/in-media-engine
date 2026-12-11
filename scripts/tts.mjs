@@ -1,8 +1,10 @@
 // Sarvam Bulbul v3 TTS step for the daily video engine.
 // One request per video (his picked config), whole script at once.
-// Writes public/voice/voiceover.mp3 + public/voice/timings.json, tracks usage in usage/usage.json.
+// Writes public/voice/voiceover<ext> + public/voice/timings.json, tracks usage in usage/usage.json.
+// <ext> comes from the bytes Sarvam returned, never from the name we hoped for.
 // NEVER logs the API key.
 import fs from 'node:fs';
+import {audioExtension} from './audio-ext.mjs';
 import {execSync} from 'node:child_process';
 
 const FPS = 30;
@@ -51,12 +53,14 @@ if (!b64) {
   process.exit(1);
 }
 fs.mkdirSync('public/voice', {recursive: true});
-fs.writeFileSync('public/voice/voiceover.mp3', Buffer.from(b64, 'base64'));
+const audioBytes = Buffer.from(b64, 'base64');
+const ext = audioExtension(audioBytes);
+fs.mkdirSync('public/voice', {recursive: true});
+fs.writeFileSync(`public/voice/voiceover${ext}`, audioBytes);
 
-const size = fs.statSync('public/voice/voiceover.mp3').size;
-const head = fs.readFileSync('public/voice/voiceover.mp3').subarray(0, 16).toString('hex');
-console.log(`voiceover.mp3 ${size} bytes head=${head}`);
-const probeOut = execSync('npx remotion ffprobe -v error -show_entries format=duration -of csv=p=0 public/voice/voiceover.mp3').toString().trim();
+const size = fs.statSync(`public/voice/voiceover${ext}`).size;
+console.log(`voiceover${ext} ${size} bytes (container read from the bytes)`);
+const probeOut = execSync(`npx remotion ffprobe -v error -show_entries format=duration -of csv=p=0 public/voice/voiceover${ext}`).toString().trim();
 const dur = parseFloat(probeOut);
 if (!dur || !isFinite(dur)) { console.error('could not read mp3 duration; probe said: ' + probeOut); process.exit(1); }
 const totalFrames = Math.ceil(dur * FPS) + 45; // 1.5s end-card hold after voice ends
@@ -76,7 +80,7 @@ const timed = lines.map((l, i) => {
 const drift = audioFrames - start;
 timed[timed.length - 1].duration += drift;
 
-fs.writeFileSync('public/voice/timings.json', JSON.stringify({audioFile: 'voice/voiceover.mp3', fps: FPS, durationSec: dur, totalFrames, lines: timed}, null, 2));
+fs.writeFileSync('public/voice/timings.json', JSON.stringify({audioFile: `voice/voiceover${ext}`, fps: FPS, durationSec: dur, totalFrames, lines: timed}, null, 2));
 
 // usage tracking (Rs 100 free credits ~= 33k chars at Rs 30/10k)
 fs.mkdirSync('usage', {recursive: true});

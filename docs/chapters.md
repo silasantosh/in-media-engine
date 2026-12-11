@@ -76,6 +76,45 @@ characters; the script refuses to start a request that would pass it. Narration
 is never invented: a chapter with a missing scene line fails instead of voicing
 made-up text.
 
+## Narration from a recording
+
+When a chapter keeps the author's own read instead of the engine voice, mark it
+`"voice": "recording"` in the manifest and cut the picture to the file:
+
+```bash
+node scripts/chapter-audio.mjs --chapter sdg1-ch01 --file /path/to/read.wav
+```
+
+The recording is copied to `public/voice/<id>/` byte for byte, never re-encoded.
+Scene cuts come from the pauses in the read, snapped from each scene's share of
+the spoken script; `--boundaries 4.58,13.46,21.41,33.03` sets them by hand when
+a pause falls inside a sentence. `timings.json` records which method was used,
+every cut point, and a short hold after the last word.
+
+`public/voice/` is not committed: audio is produced locally or by the voice step.
+
+## Choosing the engine voice
+
+```bash
+node scripts/voice-samples.mjs        # four samples of chapter 2's opening line
+```
+
+Same line, same pace, pitch and loudness, four model and speaker pairs
+(`bulbul:v3` with priya, ishita and kavya; `bulbul:v2` with anushka). The files
+land in `out/voice-samples/` named `<model>-<speaker>.wav`. On Actions, dispatch
+with `samples` ticked and the four files come back as the `voice-samples`
+artifact. The chosen pair goes into `tts` in `content/chapters.json`.
+
+## The character reserve
+
+`scripts/usage-guard.mjs` reads the committed `usage/usage.json`, adds up the
+characters every chapter in the manifest needs, and refuses the run when the sum
+would pass the 26,000 character free reserve. It is read-only by design: a
+workflow with `contents: read` cannot persist an increment, and parallel jobs
+would each read the same stale total. Chapters marked `"voice": "recording"` are
+not counted. The voice step repeats the same check for its own chapter before it
+calls Sarvam.
+
 ## Rendering
 
 ```bash
@@ -93,6 +132,9 @@ out/chapters/<id>/<id>-sheet.png   contact sheet, one settled frame per scene
 out/chapters/<id>/cell-NN-*.png    the individual stills
 out/chapters/summary.json          batch only: wall clock per chapter and in total
 ```
+
+Sample frames come from the lengths the video actually used: the narration
+timings when they exist, the manifest fallback seconds only when they do not.
 
 The QA sheet is part of the deliverable, not an extra: a chapter is not finished
 until the sheet has been opened and looked at, frame by frame, for clipped text,

@@ -73,8 +73,11 @@ export const BarsCard: React.FC<{chapter: ChapterContent; scene: BarsScene}> = (
   scene,
 }) => {
   const {durationInFrames} = useVideoConfig();
-  const beats = spread(durationInFrames, scene.bars.length, 10, Math.round(durationInFrames * 0.32));
-  const growFrames = Math.max(18, Math.round((beats[1] ?? 30) - (beats[0] ?? 10)) + 8);
+  // Bars start early and finish well before the card ends, however few or many
+  // there are: a two-bar card should not still be growing at the halfway mark,
+  // and a ten-bar card must not run past the scene.
+  const beats = spread(durationInFrames, scene.bars.length, 10, Math.round(durationInFrames * 0.55));
+  const growFrames = Math.max(18, Math.min(40, Math.round(durationInFrames * 0.16)));
   const axisIn = useEnter(Math.round(durationInFrames * 0.75), 10);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(scene.max * f));
   return (

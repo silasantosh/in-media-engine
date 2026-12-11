@@ -83,6 +83,9 @@ export type ChapterContent = {
   chapter: number;
   course: string;
   title: string;
+  // Where the narration comes from: 'sarvam' (the engine voice, the default) or
+  // 'recording' (the author's own read, cut by scripts/chapter-audio.mjs).
+  voice?: 'sarvam' | 'recording';
   // The chapter's own picture under public/. Optional so the manifest stays
   // valid before the licensed photographs land; without it the opening falls
   // back to the brand mint field.

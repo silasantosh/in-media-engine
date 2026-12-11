@@ -99,6 +99,15 @@ export function renderChapter(id) {
   const mp4 = path.join(dir, `${id}.mp4`);
   const timingsFile = path.join(ROOT, 'public/voice', id, 'timings.json');
   const hasNarration = fs.existsSync(timingsFile);
+  const timings = hasNarration ? JSON.parse(fs.readFileSync(timingsFile, 'utf8')) : null;
+  // The sample points must come from the lengths the video actually used: the
+  // narration timings when they exist, the manifest seconds only when they do not.
+  const framesFromTimings =
+    timings && Array.isArray(timings.scenes) && timings.scenes.length === chapter.scenes.length;
+  const sceneFrames = framesFromTimings
+    ? timings.scenes.map((s) => s.frames)
+    : chapter.scenes.map((scene) => Math.round(scene.seconds * FPS));
+  const sampleSource = framesFromTimings ? 'narration timings' : 'manifest fallback seconds';
 
   console.log(
     `Rendering ${id} (${hasNarration ? 'length from narration timings' : 'fallback seconds, no narration yet'})`,
@@ -116,12 +125,11 @@ export function renderChapter(id) {
   const [num, den] = String(video.r_frame_rate).split('/').map(Number);
 
   // One settled frame from each scene (80% in, before the fade out), in manifest order.
-  const totalSeconds = chapter.scenes.reduce((sum, scene) => sum + scene.seconds, 0);
   const cells = [];
   let cursor = 0;
   chapter.scenes.forEach((scene, i) => {
-    const mid = ((cursor + scene.seconds * 0.8) / totalSeconds) * duration;
-    cursor += scene.seconds;
+    const mid = (cursor + sceneFrames[i] * 0.8) / FPS;
+    cursor += sceneFrames[i];
     const cell = path.join(dir, `cell-${String(i + 1).padStart(2, '0')}-${scene.type}.png`);
     extractFrame(mp4, mid.toFixed(2), cell);
     cells.push(cell);
@@ -142,11 +150,13 @@ export function renderChapter(id) {
     videoCodec: video.codec_name,
     audio: audio ? {codec: audio.codec_name, channels: audio.channels} : null,
     narration: hasNarration,
+    samplePointsFrom: sampleSource,
     scenes: chapter.scenes.map((scene, i) => ({
       index: i + 1,
       type: scene.type,
       heading: scene.heading,
-      seconds: Number(scene.seconds.toFixed(2)),
+      frames: sceneFrames[i],
+      seconds: Number((sceneFrames[i] / FPS).toFixed(2)),
       cell: path.relative(ROOT, cells[i]),
     })),
     sheet: path.relative(ROOT, sheet),

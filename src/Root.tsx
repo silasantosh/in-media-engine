@@ -122,6 +122,7 @@ export const Root: React.FC = () => {
           // so the picture is cut to the words. Without it, the manifest seconds.
           let sceneFrames = chapter.scenes.map((s) => Math.round(s.seconds * CHAPTER_FPS));
           let voiceoverFile: string | null = null;
+          let totalFrames = sceneFrames.reduce((a, b) => a + b, 0);
           try {
             const res = await fetch(staticFile(`voice/${chapter.id}/timings.json`));
             if (res.ok) {
@@ -130,15 +131,14 @@ export const Root: React.FC = () => {
               if (Array.isArray(frames) && frames.length === chapter.scenes.length) {
                 sceneFrames = frames;
                 voiceoverFile = t.audioFile;
+                // The timings may ask for a short hold after the last word.
+                totalFrames = Number(t.totalFrames) || sceneFrames.reduce((a, b) => a + b, 0);
               }
             }
           } catch {
             // no narration yet - fallback seconds, silent track
           }
-          return {
-            props: {chapter, sceneFrames, voiceoverFile},
-            durationInFrames: sceneFrames.reduce((a, b) => a + b, 0),
-          };
+          return {props: {chapter, sceneFrames, voiceoverFile}, durationInFrames: totalFrames};
         }}
       />
     </>

@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
+import {audioExtension} from './audio-ext.mjs';
 
 const FPS = 30;
 const args = Object.fromEntries(
@@ -40,6 +41,11 @@ if (!chapter) {
   process.exit(1);
 }
 
+if (chapter.voice === 'recording') {
+  console.log(`${id}: keeps its own recording, nothing to generate. Cut it with scripts/chapter-audio.mjs.`);
+  process.exit(0);
+}
+
 const tts = manifest.tts ?? {};
 const language = tts.language ?? 'en-IN';
 const speaker = tts.speaker;
@@ -64,12 +70,20 @@ if (missing.length > 0) {
 const lines = chapter.scenes.map((scene) => scene.narration.trim());
 const text = lines.join('\n');
 
+// The reserve is checked before the request, never written after it: this
+// script runs on a checkout with no write access to the repo, so an increment
+// would be lost and parallel jobs would each read the same stale total.
+// scripts/usage-guard.mjs does the same sum for a whole run, up front.
+const RESERVE = 26000;
 const usageFile = 'usage/usage.json';
 const usage = fs.existsSync(usageFile)
   ? JSON.parse(fs.readFileSync(usageFile, 'utf8'))
-  : {total_chars: 0, total_requests: 0, log: []};
-if ((usage.total_chars ?? 0) + text.length > 26000) {
-  console.error(`Free Sarvam reserve reached: ${usage.total_chars} chars used of 26000.`);
+  : {total_chars: 0};
+const used = Number(usage.total_chars ?? 0);
+if (used + text.length > RESERVE) {
+  console.error(
+    `refused: ${id} needs ${text.length} characters, committed usage is ${used} of ${RESERVE}. Nothing was sent to Sarvam.`,
+  );
   process.exit(1);
 }
 
@@ -100,8 +114,11 @@ if (!b64) {
 
 const dir = path.join('public/voice', id);
 fs.mkdirSync(dir, {recursive: true});
-const audioPath = path.join(dir, 'voiceover.mp3');
-fs.writeFileSync(audioPath, Buffer.from(b64, 'base64'));
+const audio = Buffer.from(b64, 'base64');
+const ext = audioExtension(audio);
+const audioPath = path.join(dir, `voiceover${ext}`);
+fs.writeFileSync(audioPath, audio);
+console.log(`${id}: narration bytes are ${ext === '.bin' ? 'an unknown container' : ext.slice(1).toUpperCase()}, saved as voiceover${ext}`);
 
 const probed = execFileSync(
   'npx',
@@ -129,7 +146,7 @@ fs.writeFileSync(
   path.join(dir, 'timings.json'),
   `${JSON.stringify(
     {
-      audioFile: `voice/${id}/voiceover.mp3`,
+      audioFile: `voice/${id}/voiceover${ext}`,
       fps: FPS,
       durationSec: Number(durationSec.toFixed(2)),
       totalFrames,
@@ -145,10 +162,5 @@ fs.writeFileSync(
   )}\n`,
 );
 
-usage.total_chars = (usage.total_chars ?? 0) + text.length;
-usage.total_requests = (usage.total_requests ?? 0) + 1;
-usage.log = usage.log ?? [];
-usage.log.push({ts: new Date().toISOString(), chapter: id, chars: text.length});
-fs.writeFileSync(usageFile, `${JSON.stringify(usage, null, 2)}\n`);
-
 console.log(`${id}: narration ${durationSec.toFixed(2)}s, video ${(totalFrames / FPS).toFixed(2)}s`);
+console.log(`${id}: ${text.length} characters, committed usage stays ${used} of ${RESERVE} until usage/usage.json is updated by hand`);
