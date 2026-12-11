@@ -47,23 +47,25 @@ export function checkChapter(chapter) {
 }
 
 function probe(file) {
+  // ffprobe through remotion's bundled binary, the same way tts.mjs does it:
+  // the runner has no bare ffprobe/ffmpeg on PATH, only the ones remotion ships.
   const raw = execFileSync(
-    'ffprobe',
-    ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
+    'npx',
+    ['remotion', 'ffprobe', '-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', file],
     {encoding: 'utf8'},
   );
   return JSON.parse(raw);
 }
 
 function extractFrame(mp4, seconds, out) {
-  execFileSync('ffmpeg', [
+  execFileSync('npx', ['remotion', 'ffmpeg', [
     '-v', 'error',
     '-ss', String(seconds),
     '-i', mp4,
     '-frames:v', '1',
     '-vf', 'scale=960:540',
     '-y', out,
-  ]);
+  ]]);
 }
 
 function contactSheet(cells, out) {
@@ -85,7 +87,7 @@ function contactSheet(cells, out) {
     '-frames:v', '1',
     '-y', out,
   );
-  execFileSync('ffmpeg', ['-v', 'error', ...args]);
+  execFileSync('npx', ['remotion', 'ffmpeg', ['-v', 'error', ...args]]);
 }
 
 export function renderChapter(id) {
