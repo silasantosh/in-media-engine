@@ -1,0 +1,83 @@
+name: chapters
+
+# Renders the course chapters in content/chapters.json.
+#
+# Each chapter becomes a 1920x1080 MP4 cut to its narration, plus a QA contact
+# sheet and a <id>.qa.json with the duration, frame count and per-scene stills.
+# Chapters fan out as a matrix, one job each, so a slow chapter never blocks the
+# rest of the set.
+#
+# Narration: tick `voice` to call Sarvam first. That step needs the
+# SARVAM_API_KEY repository secret and writes public/voice/<id>/, which the
+# render then follows. Without it the render uses the fallback seconds in the
+# manifest and the video carries no audio.
+
+on:
+  workflow_dispatch:
+    inputs:
+      chapters:
+        description: 'Chapter ids, space separated. Empty renders all of them.'
+        required: false
+        default: ''
+      voice:
+        description: 'Generate narration with Sarvam first'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      chapters: ${{ steps.plan.outputs.chapters }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: plan
+        name: Plan
+        run: |
+          node -e '
+            const fs = require("fs");
+            const m = JSON.parse(fs.readFileSync("content/chapters.json", "utf8"));
+            const asked = (process.env.ASKED || "").trim().split(/\s+/).filter(Boolean);
+            const ids = m.chapters.map((c) => c.id).filter((id) => asked.length === 0 || asked.includes(id));
+            if (ids.length === 0) { console.error("no chapters matched"); process.exit(1); }
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, `chapters=${JSON.stringify(ids)}\n`);
+            console.log(`chapters: ${ids.join(", ")}`);
+          '
+        env:
+          ASKED: ${{ inputs.chapters }}
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        chapter: ${{ fromJSON(needs.plan.outputs.chapters) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx remotion browser ensure
+
+      - name: Narration
+        if: ${{ inputs.voice }}
+        run: node scripts/chapter-voice.mjs --chapter ${{ matrix.chapter }}
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+
+      - name: Render
+        run: node scripts/render-chapter.mjs ${{ matrix.chapter }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chapter-${{ matrix.chapter }}
+          path: |
+            out/chapters/${{ matrix.chapter }}/
+          if-no-files-found: error
