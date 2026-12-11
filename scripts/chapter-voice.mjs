@@ -139,7 +139,9 @@ for (let i = 0; i < lines.length; i += 1) {
   }
   const bytes = Buffer.from(b64, 'base64');
   const ext = audioExtension(bytes);
-  const raw = path.join(dir, `scene-${String(i + 1).padStart(2, '0')}${ext}`);
+  // Sarvam returns wav, so the raw file and the normalised file would collide
+  // and ffmpeg refuses to read and write the same path. Keep the raw bytes aside.
+  const raw = path.join(dir, `scene-${String(i + 1).padStart(2, '0')}.src${ext}`);
   fs.writeFileSync(raw, bytes);
   // Normalise every piece to one PCM format so they can be joined without a
   // re-encode and the measured lengths stay exact.
