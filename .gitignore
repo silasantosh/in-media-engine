@@ -4,3 +4,4 @@ out/
 public/voice/voiceover.mp3
 public/voice/timings.json
 public/voice/*/
+public/qa/
