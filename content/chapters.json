@@ -5,11 +5,20 @@
     "language": "en-IN",
     "model": "bulbul:v3",
     "sampleRate": 24000,
-    "note": "One Sarvam request per scene, so each card holds through the pause after its own last word. pace is a rate multiplier sent to Sarvam (1.0 normal, lower is slower); gap is the silence after each scene, tail the hold at the end. The speaker is chosen by ear and set here once picked. Model stays bulbul:v3: v2 is retired and there is no fallback.",
+    "note": "Standing pace for the set: 0.77, which is take B, measured at 59.31 seconds on chapter 2 (11 Dec). One Sarvam request per scene, so each card holds through the pause after its own last word. gap is the silence after each scene; a scene may override it with its own \"gap\" to let a turn breathe. tail is the hold after the last word. Model stays bulbul:v3: v2 is retired and there is no fallback.",
     "speaker": "ishita",
-    "pace": 1.0,
+    "pace": 0.77,
     "gap": 0.6,
-    "tail": 1.0
+    "tail": 1.0,
+    "maxSeconds": 59,
+    "calibration": {
+      "pace": 0.77,
+      "charsPerSecond": 8.862,
+      "chars": 474,
+      "spokenSeconds": 53.49,
+      "videoSeconds": 59.31,
+      "source": "chapter 2, take B, ishita, bulbul:v3, 11 Dec 2026. Take A at pace 0.87 measured 10.025 chars per second over the same 474 characters, so duration scales as 1/pace."
+    }
   },
   "chapters": [
     {
@@ -116,84 +125,14 @@
       "scenes": [
         {
           "type": "title",
-          "seconds": 3.9,
+          "seconds": 6,
           "heading": "Who works on it, state by state",
-          "narration": "Chapter two: who works on poverty, state by state."
-        },
-        {
-          "type": "list",
-          "seconds": 4.3,
-          "heading": "Two public registers show the work",
-          "groups": [
-            {
-              "items": [
-                {
-                  "text": "csr.gov.in: every CSR project a company files"
-                },
-                {
-                  "text": "NGO Darpan: every registered non-profit"
-                },
-                {
-                  "text": "Both are free and open to anyone"
-                }
-              ]
-            }
-          ],
-          "source": "Sources: MCA, csr.gov.in; NITI Aayog, NGO Darpan (ngodarpan.gov.in).",
-          "narration": "Two public registers show the work: csr.gov.in and NGO Darpan."
+          "source": "Illustration, not a case study. Figures: MCA, USQ 2457, 3 August 2026, FY 2023-24.",
+          "narration": "In Bihar, a woman asks her panchayat for work."
         },
         {
           "type": "bars",
-          "seconds": 5.2,
-          "heading": "Goal 1 score, 2023-24",
-          "max": 100,
-          "bars": [
-            {
-              "label": "Tamil Nadu",
-              "value": 92,
-              "tone": "green"
-            },
-            {
-              "label": "Rajasthan",
-              "value": 82
-            },
-            {
-              "label": "Gujarat",
-              "value": 75
-            },
-            {
-              "label": "Maharashtra",
-              "value": 69
-            },
-            {
-              "label": "Uttar Pradesh",
-              "value": 57
-            },
-            {
-              "label": "Bihar",
-              "value": 39,
-              "tone": "amber"
-            }
-          ],
-          "stats": [
-            {
-              "value": "92",
-              "label": "Tamil Nadu",
-              "tone": "green"
-            },
-            {
-              "value": "39",
-              "label": "Bihar",
-              "tone": "amber"
-            }
-          ],
-          "note": "100 = the 2030 target is met",
-          "source": "Source: NITI Aayog, SDG India Index 2023-24, released 12 July 2024.",
-          "narration": "On Goal 1 in 2023-24, Tamil Nadu scored 92 and Bihar 39."
-        },
-        {
-          "type": "bars",
-          "seconds": 5.7,
+          "seconds": 8,
           "heading": "CSR received in 2023-24, rupees crore",
           "max": 7000,
           "bars": [
@@ -204,19 +143,23 @@
             },
             {
               "label": "Gujarat",
-              "value": 2780.14
+              "value": 2780.14,
+              "tone": "mint"
             },
             {
               "label": "Karnataka",
-              "value": 2328.53
+              "value": 2328.53,
+              "tone": "mint"
             },
             {
               "label": "Tamil Nadu",
-              "value": 2055.31
+              "value": 2055.31,
+              "tone": "mint"
             },
             {
               "label": "Uttar Pradesh",
-              "value": 1590.66
+              "value": 1590.66,
+              "tone": "mint"
             },
             {
               "label": "Bihar",
@@ -236,12 +179,96 @@
               "tone": "amber"
             }
           ],
+          "note": "Rupees crore, FY 2023-24",
           "source": "Source: MCA, state-wise CSR FY 2023-24, Lok Sabha USQ 2457, 3 August 2026.",
-          "narration": "CSR money does not follow the score: Maharashtra got 6,284 crore, Bihar 262."
+          "narration": "Her state received 262 crore rupees of CSR. Maharashtra received 6,284."
+        },
+        {
+          "type": "list",
+          "seconds": 7,
+          "heading": "One state, twenty-four times the other",
+          "groups": [
+            {
+              "items": [
+                {
+                  "num": "261.62 crore rupees",
+                  "text": "Bihar"
+                },
+                {
+                  "num": "6,283.97 crore rupees",
+                  "text": "Maharashtra"
+                },
+                {
+                  "text": "Same year, same law"
+                }
+              ]
+            }
+          ],
+          "source": "Source: MCA, USQ 2457, 3 August 2026. 6,283.97 divided by 261.62.",
+          "narration": "So the pot near her is one twenty-fourth the size.",
+          "labelWidth": 470,
+          "labelTone": "amber",
+          "textTone": "forest"
+        },
+        {
+          "type": "list",
+          "seconds": 7,
+          "heading": "Two free registers list everyone who can help",
+          "groups": [
+            {
+              "items": [
+                {
+                  "num": "csr.gov.in",
+                  "text": "every CSR project a company files"
+                },
+                {
+                  "num": "NGO Darpan",
+                  "text": "every registered non-profit"
+                },
+                {
+                  "text": "Both are open to anyone"
+                }
+              ]
+            }
+          ],
+          "source": "Sources: MCA, csr.gov.in; NITI Aayog, NGO Darpan (ngodarpan.gov.in).",
+          "narration": "Two free registers list everyone who can help. Both are open to anyone.",
+          "labelWidth": 340,
+          "labelTone": "forest",
+          "textTone": "forest"
+        },
+        {
+          "type": "list",
+          "seconds": 7,
+          "heading": "She reads where the money already goes",
+          "groups": [
+            {
+              "items": [
+                {
+                  "num": "01",
+                  "text": "Search CSR projects by state on csr.gov.in"
+                },
+                {
+                  "num": "02",
+                  "text": "Look the organisation up on Darpan"
+                },
+                {
+                  "num": "03",
+                  "text": "Then verify it on the organisation's own documents"
+                }
+              ]
+            }
+          ],
+          "source": "Sources: MCA, csr.gov.in; NITI Aayog, NGO Darpan.",
+          "narration": "She stops asking who has money, and reads where it goes.",
+          "gap": 1.1,
+          "labelWidth": 88,
+          "labelTone": "amber",
+          "textTone": "forest"
         },
         {
           "type": "dials",
-          "seconds": 4.8,
+          "seconds": 6,
           "heading": "One rupee in five has no state",
           "unit": "per cent of CSR",
           "dials": [
@@ -250,7 +277,7 @@
               "max": 100,
               "display": "20%",
               "label": "No state named",
-              "caption": "Filed as PAN India, FY 2023-24",
+              "caption": "PAN India, 7,066.44 crore",
               "accent": "amber"
             },
             {
@@ -258,69 +285,48 @@
               "max": 100,
               "display": "80%",
               "label": "A state named",
-              "caption": "FY 2023-24",
+              "caption": "Of 35,917.98 crore",
               "accent": "green"
             }
           ],
-          "note": "7,066.44 of 35,917.98 crore",
+          "note": "One rupee in five is filed with no state at all",
           "source": "Source: MCA, USQ 2457, 3 August 2026. 7,066.44 of 35,917.98 crore, 19.7 per cent.",
-          "narration": "Another 7,066 crore had no state named: one rupee in five."
+          "narration": "Seven thousand crore rupees named no state."
         },
         {
           "type": "list",
-          "seconds": 4.8,
-          "heading": "Read the two columns together",
-          "labelWidth": 330,
-          "labelTone": "forest",
-          "textTone": "amber",
+          "seconds": 6,
+          "heading": "Her district is not in the total",
           "groups": [
             {
               "items": [
                 {
-                  "num": "Tamil Nadu",
-                  "text": "92 · ₹2,055 crore"
+                  "num": "01",
+                  "text": "MCA publishes state-wise totals"
                 },
                 {
-                  "num": "Uttar Pradesh",
-                  "text": "57 · ₹1,591 crore"
-                },
-                {
-                  "num": "Bihar",
-                  "text": "39 · ₹262 crore"
-                }
-              ]
-            }
-          ],
-          "source": "Sources: NITI Aayog SDG India Index 2023-24; MCA, USQ 2457, 3 August 2026.",
-          "narration": "High score with less money, low score with more: both happen."
-        },
-        {
-          "type": "list",
-          "seconds": 4.3,
-          "heading": "Build the list yourself",
-          "groups": [
-            {
-              "items": [
-                {
-                  "text": "Search CSR projects by state on csr.gov.in"
-                },
-                {
-                  "text": "Look the organisation up on Darpan"
-                },
-                {
+                  "num": "02",
                   "text": "District-wise CSR: not published"
+                },
+                {
+                  "num": "03",
+                  "text": "So she builds her own list",
+                  "tone": "amber"
                 }
               ]
             }
           ],
-          "source": "Source: MCA, csr.gov.in and USQ 2457. MCA publishes state-wise, not district-wise, totals.",
-          "narration": "No district-wise split is published, so build your own list."
+          "source": "Source: MCA, csr.gov.in and USQ 2457. State-wise totals are published, district-wise are not.",
+          "narration": "No district-wise split is published. She builds her own list.",
+          "labelWidth": 88,
+          "labelTone": "amber",
+          "textTone": "forest"
         },
         {
           "type": "close",
-          "seconds": 3.5,
-          "heading": "Then verify it on the organisation's own documents",
-          "narration": "Then verify it on the organisation's own documents."
+          "seconds": 8,
+          "heading": "The money is public before it is spent",
+          "narration": "The money is public before it is spent. That is the whole skill."
         }
       ]
     }

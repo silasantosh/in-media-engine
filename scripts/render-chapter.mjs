@@ -9,6 +9,7 @@
 // Usage: node scripts/render-chapter.mjs <chapter-id>
 import {execFileSync} from 'node:child_process';
 import crypto from 'node:crypto';
+import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -110,9 +111,16 @@ export function renderChapter(id, outName = id) {
   console.log(
     `Rendering ${id} (${hasNarration ? 'length from narration timings' : 'fallback seconds, no narration yet'})`,
   );
+  // Use every core: a 58 second chapter renders in about 80 seconds on two.
+  const concurrency = process.env.REMOTION_CONCURRENCY ?? String(Math.max(1, os.cpus().length));
   execFileSync(
     'npx',
-    ['remotion', 'render', 'src/index.ts', 'Chapter', mp4, `--props=${JSON.stringify({chapterId: id})}`, '--log=error'],
+    [
+      'remotion', 'render', 'src/index.ts', 'Chapter', mp4,
+      `--props=${JSON.stringify({chapterId: id})}`,
+      `--concurrency=${concurrency}`,
+      '--log=error',
+    ],
     {stdio: 'inherit'},
   );
 
@@ -180,7 +188,7 @@ export function renderChapter(id, outName = id) {
   fs.writeFileSync(path.join(dir, `${outName}.qa.json`), `${JSON.stringify(qa, null, 2)}\n`);
   console.log(`QA sheet: ${qa.sheet}`);
   console.log(`Duration ${qa.durationSeconds}s, ${qa.width}x${qa.height}, ${qa.fps} fps, audio ${qa.audio ? qa.audio.codec : 'none'}`);
-  if (qa.pace?.charsPerSecond) {
+  if (qa.pace?.audioSeconds && qa.pace.charsPerSecond) {
     console.log(
       `Pace ${qa.pace.pace} with ${qa.pace.speaker}: ${qa.pace.charsPerSecond} characters per second, ${qa.pace.audioSeconds}s of narration`,
     );

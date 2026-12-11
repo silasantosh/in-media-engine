@@ -24,9 +24,9 @@ on:
         type: boolean
         default: false
       pace:
-        description: 'Speaking rate for the narration, 1.0 is normal, lower is slower'
+        description: 'Speaking rate for the narration, 1.0 is normal, lower is slower. Standing pace for this set is 0.77.'
         required: false
-        default: '1.0'
+        default: '0.77'
       samples:
         description: 'Only make the voice samples for chapter 2 (no render)'
         type: boolean

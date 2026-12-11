@@ -113,6 +113,11 @@ export const TitleScene: React.FC<{
         >
           {chapter.course} · SDG {chapter.sdg} {chapter.sdgName}
         </div>
+        {scene.source ? (
+          <div style={{...courseIn, fontSize: 21, color: CHAPTER.slate, opacity: 0.8, marginTop: 18, lineHeight: 1.35, maxWidth: 1500}}>
+            {scene.source}
+          </div>
+        ) : null}
       </div>
     </AbsoluteFill>
   );

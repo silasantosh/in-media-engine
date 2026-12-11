@@ -78,10 +78,52 @@ next sentence.
 
 `--pace` is a rate multiplier sent to Sarvam, never a time-stretch applied
 afterwards: 1.0 is normal, lower is slower, and a slower read has real pauses
-rather than stretched audio. `--out-name` on the render keeps two takes of the
+rather than stretched audio. The standing pace for this set is **0.77**, which
+is the take he picked by ear on chapter 2 (59.31 seconds). No chapter is rendered
+at another pace. `--out-name` on the render keeps two takes of the
 same chapter side by side, for a pace comparison.
 
+### Holds that let a scene breathe
+
+Every scene takes the chapter `gap` (0.6s by default). A scene can carry its own
+`"gap"` to hold longer, which is how a turn in the story gets its beat and how a
+payoff line is not rushed:
+
+```jsonc
+{"type": "dials", "heading": "...", "gap": 1.4, "dials": [...], "narration": "..."}
+```
+
+The voice step prints every scene as `speech + hold = slot` and warns when the
+total passes `tts.maxSeconds` (59 for this set), so an over-long take is caught
+before it is rendered rather than after.
+
 ### What a pace number means
+
+Measured on chapter 2, ishita, bulbul:v3, 474 characters of script:
+
+| pace | speech | video | characters per second |
+| ---- | ------ | ----- | --------------------- |
+| 0.87 | 47.28s | 53.08s | 10.025 |
+| 0.77 | 53.49s | 59.31s | 8.862 |
+
+The two takes have the same script and the ratio of their speech lengths is
+1.131, which is exactly 0.87 / 0.77. So Sarvam's `pace` is a plain rate
+multiplier: duration scales as 1 / pace, and the speaking rate scales with pace.
+At 0.77 the engine reads **8.862 characters per second**.
+
+Planning rule, before a character is spent:
+
+```
+speech seconds = characters / (8.862 x pace / 0.77)
+video seconds  = speech seconds + scene holds + tail
+```
+
+For this set's 59 second budget with eight scenes at the 0.6s default hold and a
+1s tail, the script can carry about 471 characters. Chapter 2's 474 came out at
+59.31s, which is why the rewrite needs to be a few characters shorter or lose
+one hold. The voice step prints this estimate before it calls Sarvam and warns
+when it is over budget, then reports the measured rate against the recorded
+calibration afterwards.
 
 A pace is only repeatable if the pipeline records what it produced. Every voice
 run writes the measured speaking rate into `timings.json`: the characters of

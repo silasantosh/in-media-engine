@@ -8,23 +8,39 @@ import {ChapterContent, ListScene} from './types';
 const Row: React.FC<{
   num?: string;
   text: string;
+  tone?: 'amber' | 'forest';
   delay: number;
   labelWidth: number;
   labelTone: 'amber' | 'forest';
   textTone: 'forest' | 'amber';
-}> = ({num, text, delay, labelWidth, labelTone, textTone}) => {
+  roomy: boolean;
+  divider: boolean;
+}> = ({num, text, tone, delay, labelWidth, labelTone, textTone, roomy, divider}) => {
   const enter = useEnter(delay, 16);
   const wide = labelWidth > 200;
+  const size = roomy ? 52 : 40;
   return (
-    <div style={{...enter, display: 'flex', alignItems: 'baseline', gap: 26, marginBottom: 16}}>
+    <div
+      style={{
+        ...enter,
+        display: 'flex',
+        alignItems: 'baseline',
+        gap: 30,
+        width: '100%',
+        marginBottom: roomy ? 30 : 16,
+        paddingBottom: roomy && divider ? 22 : 0,
+        borderBottom: roomy && divider ? `1px solid ${CHAPTER.borderMint}` : undefined,
+      }}
+    >
       {num ? (
         <div
           style={{
-            fontSize: wide ? 34 : 40,
+            fontSize: wide ? (roomy ? 46 : 34) : roomy ? 44 : 40,
             fontWeight: 700,
-            color: labelTone === 'amber' ? CHAPTER.amber : CHAPTER.forest,
+            color: (tone ?? labelTone) === 'amber' ? CHAPTER.amber : CHAPTER.forest,
             minWidth: labelWidth,
             textAlign: wide ? 'right' : 'left',
+            lineHeight: 1.2,
           }}
         >
           {num}
@@ -32,9 +48,9 @@ const Row: React.FC<{
       ) : null}
       <div
         style={{
-          fontSize: 40,
+          fontSize: size,
           fontWeight: 500,
-          color: textTone === 'amber' ? CHAPTER.amber : CHAPTER.forest,
+          color: (tone ?? textTone) === 'amber' ? CHAPTER.amber : CHAPTER.forest,
           lineHeight: 1.25,
         }}
       >
@@ -69,7 +85,7 @@ const GroupLabel: React.FC<{label: string; delay: number; first: boolean}> = ({
 
 type Line =
   | {kind: 'label'; label: string; first: boolean}
-  | {kind: 'row'; num?: string; text: string};
+  | {kind: 'row'; num?: string; text: string; tone?: 'amber' | 'forest'};
 
 // A list card: numbered targets, plain bullet lines, or two-column rows,
 // revealed one line at a time across the scene, with the source at the foot.
@@ -84,9 +100,15 @@ export const ListCard: React.FC<{chapter: ChapterContent; scene: ListScene}> = (
   const lines: Line[] = [];
   scene.groups.forEach((group, gi) => {
     if (group.label) lines.push({kind: 'label', label: group.label, first: gi === 0});
-    group.items.forEach((item) => lines.push({kind: 'row', num: item.num, text: item.text}));
+    group.items.forEach((item) =>
+      lines.push({kind: 'row', num: item.num, text: item.text, tone: item.tone}),
+    );
   });
   const beats = spread(durationInFrames, lines.length, 14, Math.round(durationInFrames * 0.3));
+  // A card carrying only a few lines gives each of them more room: bigger type,
+  // wider spacing and a hairline between rows, so the card reads as full rather
+  // than as three lines floating in white space.
+  const roomy = lines.length <= 3;
   return (
     <Frame kicker={kickerFor(chapter)} heading={scene.heading} source={scene.source}>
       <div style={{display: 'flex', flexDirection: 'column'}}>
@@ -102,10 +124,13 @@ export const ListCard: React.FC<{chapter: ChapterContent; scene: ListScene}> = (
               key={`r-${i}`}
               num={line.num}
               text={line.text}
+              tone={line.tone}
               delay={delay}
               labelWidth={labelWidth}
               labelTone={labelTone}
               textTone={textTone}
+              roomy={roomy}
+              divider={i < lines.length - 1}
             />
           );
         })}

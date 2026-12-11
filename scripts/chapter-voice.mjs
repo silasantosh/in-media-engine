@@ -57,6 +57,7 @@ const model = tts.model ?? 'bulbul:v3';
 const pace = Number(args.pace ?? tts.pace ?? 1.0);
 const gap = Number(args.gap ?? tts.gap ?? 0.6);
 const tail = Number(args.tail ?? tts.tail ?? 1.0);
+const maxSeconds = Number(args.max ?? tts.maxSeconds ?? 0);
 
 if (model !== 'bulbul:v3') {
   console.error(`refused: model ${model}. bulbul:v2 is retired; the engine voice is bulbul:v3 and there is no fallback.`);
@@ -112,6 +113,24 @@ const probeDuration = (file) =>
     ).trim(),
   );
 
+// Pre-flight estimate from the recorded calibration, before a character is
+// spent: speech seconds = characters / (reference rate x pace / reference pace).
+const calibration = tts.calibration;
+if (calibration?.charsPerSecond && calibration?.pace) {
+  const rate = calibration.charsPerSecond * (pace / calibration.pace);
+  const sceneGaps = chapter.scenes.reduce((sum, scene) => sum + Number(scene.gap ?? gap), 0);
+  const estimate = needed / rate + sceneGaps + tail;
+  const limit = maxSeconds > 0 ? ` of a ${maxSeconds}s budget` : '';
+  console.log(
+    `${id}: estimate ${estimate.toFixed(1)}s${limit} at ${rate.toFixed(2)} characters per second (${needed} characters + ${sceneGaps.toFixed(1)}s of holds + ${tail}s tail)`,
+  );
+  if (maxSeconds > 0 && estimate > maxSeconds) {
+    console.warn(
+      `${id}: ESTIMATED OVER BUDGET by ${(estimate - maxSeconds).toFixed(1)}s. About ${Math.floor((estimate - maxSeconds) * rate)} characters too many, or trim a scene gap. Continuing, because the measured result is what counts.`,
+    );
+  }
+}
+
 console.log(`${id}: ${lines.length} scenes, ${needed} characters, speaker ${speaker}, pace ${pace}, gap ${gap}s`);
 
 const pieces = [];
@@ -144,9 +163,7 @@ for (let i = 0; i < lines.length; i += 1) {
   }
   const bytes = Buffer.from(b64, 'base64');
   const ext = audioExtension(bytes);
-  // Sarvam returns wav, so the raw file and the normalised file would collide
-  // and ffmpeg refuses to read and write the same path. Keep the raw bytes aside.
-  const raw = path.join(dir, `scene-${String(i + 1).padStart(2, '0')}.src${ext}`);
+  const raw = path.join(dir, `scene-${String(i + 1).padStart(2, '0')}${ext}`);
   fs.writeFileSync(raw, bytes);
   // Normalise every piece to one PCM format so they can be joined without a
   // re-encode and the measured lengths stay exact.
@@ -154,13 +171,20 @@ for (let i = 0; i < lines.length; i += 1) {
   execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-i', raw, '-ac', '1', '-ar', String(SAMPLE_RATE), '-c:a', 'pcm_s16le', pcm]);
   if (raw !== pcm) fs.unlinkSync(raw);
   const seconds = probeDuration(pcm);
-  pieces.push({index: i + 1, type: chapter.scenes[i].type, heading: chapter.scenes[i].heading, text, file: pcm, seconds});
+  const sceneGap = Number(chapter.scenes[i].gap ?? gap);
+  pieces.push({index: i + 1, type: chapter.scenes[i].type, heading: chapter.scenes[i].heading, text, file: pcm, seconds, gap: sceneGap});
   console.log(`  scene ${i + 1} ${chapter.scenes[i].type.padEnd(5)} ${seconds.toFixed(2)}s`);
 }
 
-// Silence for the gaps, written once and reused.
-const silence = path.join(dir, 'silence.wav');
-execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', `anullsrc=r=${SAMPLE_RATE}:cl=mono`, '-t', String(gap), '-c:a', 'pcm_s16le', silence]);
+// Silence for the gaps. One file per distinct gap length, so a scene can hold
+// longer than the default without a second request to Sarvam.
+const silenceFor = (seconds) => {
+  const file = path.join(dir, `silence-${String(seconds).replace('.', '_')}.wav`);
+  if (!fs.existsSync(file)) {
+    execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', `anullsrc=r=${SAMPLE_RATE}:cl=mono`, '-t', String(seconds), '-c:a', 'pcm_s16le', file]);
+  }
+  return file;
+};
 const tailFile = path.join(dir, 'tail.wav');
 execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', `anullsrc=r=${SAMPLE_RATE}:cl=mono`, '-t', String(tail), '-c:a', 'pcm_s16le', tailFile]);
 
@@ -168,7 +192,7 @@ const list = path.join(dir, 'concat.txt');
 const entries = [];
 pieces.forEach((piece, i) => {
   entries.push(`file '${path.basename(piece.file)}'`);
-  entries.push(`file '${path.basename(silence)}'`);
+  if (piece.gap > 0) entries.push(`file '${path.basename(silenceFor(piece.gap))}'`);
   if (i === pieces.length - 1) entries.push(`file '${path.basename(tailFile)}'`);
 });
 fs.writeFileSync(list, `${entries.join('\n')}\n`);
@@ -185,7 +209,7 @@ const spokenSeconds = pieces.reduce((sum, piece) => sum + piece.seconds, 0);
 const charsPerSecond = Number((needed / spokenSeconds).toFixed(3));
 let cursor = 0;
 const scenes = pieces.map((piece, i) => {
-  const frames = Math.round((piece.seconds + gap) * FPS);
+  const frames = Math.round((piece.seconds + piece.gap) * FPS);
   const startSec = cursor;
   cursor += frames / FPS;
   return {
@@ -193,6 +217,7 @@ const scenes = pieces.map((piece, i) => {
     type: piece.type,
     heading: piece.heading,
     seconds: Number(piece.seconds.toFixed(2)),
+    gapSec: piece.gap,
     frames,
     startSec: Number(startSec.toFixed(2)),
     endSec: Number((startSec + frames / FPS).toFixed(2)),
@@ -224,6 +249,18 @@ fs.writeFileSync(
   )}\n`,
 );
 
-console.log(`${id}: ${pieces.length} scenes, audio ${totalAudio.toFixed(2)}s, video ${(totalFrames / FPS).toFixed(2)}s at pace ${pace}`);
+const videoSeconds = totalFrames / FPS;
+pieces.forEach((piece, i) => {
+  const slot = (piece.seconds + piece.gap).toFixed(2);
+  console.log(`  scene ${i + 1} ${piece.type.padEnd(5)} speech ${piece.seconds.toFixed(2)}s + hold ${piece.gap}s = ${slot}s`);
+});
+console.log(`${id}: ${pieces.length} scenes, audio ${totalAudio.toFixed(2)}s, video ${videoSeconds.toFixed(2)}s at pace ${pace}`);
+if (maxSeconds > 0 && videoSeconds > maxSeconds) {
+  console.warn(`${id}: OVER BUDGET by ${(videoSeconds - maxSeconds).toFixed(2)}s (limit ${maxSeconds}s). Shorten a scene gap or the script before rendering this take.`);
+}
 console.log(`${id}: pace ${pace} reads ${charsPerSecond} characters per second (${needed} characters in ${spokenSeconds.toFixed(2)}s of speech)`);
+if (calibration?.charsPerSecond) {
+  const drift = charsPerSecond / calibration.charsPerSecond;
+  console.log(`${id}: measured rate is ${drift.toFixed(3)}x the recorded calibration at pace ${calibration.pace}`);
+}
 console.log(`${id}: ${needed} characters, committed usage stays ${used} of ${RESERVE} until usage/usage.json is updated by hand`);
