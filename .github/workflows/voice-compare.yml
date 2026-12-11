@@ -1,22 +1,30 @@
 name: voice-compare
 
-# One line of the chapter script, read three times in three voices at one pace,
-# cut into a single labelled video, so a voice can be chosen in one watch.
+# The same line of the chapter script, read in several voices at one pace, cut
+# into one labelled video, so a voice can be chosen in one watch.
 #
-# Needs the SARVAM_API_KEY repository secret. Costs the length of the line times
-# three; the step prints the characters spent.
+# Needs the SARVAM_API_KEY repository secret for the Sarvam voices. Costs the
+# length of the line per voice; the step prints the characters spent.
+#
+# only=D,E,F makes just those takes and stops without assembling anything, so
+# the audio can be handed over without a render. Leave only empty for the full
+# labelled video.
 
 on:
   workflow_dispatch:
     inputs:
       pace:
-        description: 'Speaking rate, the same for all three voices'
+        description: 'Speaking rate, the same for every voice'
         required: false
         default: '0.62'
       speakers:
-        description: 'Three speaker names, comma separated, in A B C order'
+        description: 'Speaker names, comma separated, in A B C order (ignored when only is set)'
         required: false
         default: 'ritu,priya,neha'
+      only:
+        description: 'Comma separated speaker letters to make and stop, e.g. D,E,F'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -34,10 +42,19 @@ jobs:
       - run: npm ci
       - run: npx remotion browser ensure
       - name: Takes
-        run: node scripts/voice-compare.mjs --pace ${{ inputs.pace }} --speakers ${{ inputs.speakers }}
+        run: |
+          set -euo pipefail
+          args=(--pace "${{ inputs.pace }}")
+          if [ -n "${{ inputs.only }}" ]; then
+            args+=(--only "${{ inputs.only }}")
+          elif [ -n "${{ inputs.speakers }}" ]; then
+            args+=(--speakers "${{ inputs.speakers }}")
+          fi
+          node scripts/voice-compare.mjs "${args[@]}"
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       - name: Render
+        if: ${{ inputs.only == '' }}
         run: node scripts/render-voice-compare.mjs --out-name voice-compare-p${{ inputs.pace }}
       - uses: actions/upload-artifact@v4
         with:
@@ -46,4 +63,6 @@ jobs:
             out/voice-compare/voice-compare-p${{ inputs.pace }}.mp4
             out/voice-compare/voice-compare-p${{ inputs.pace }}.qa.json
             public/voice/voice-compare/voiceover-listening.mp3
+            public/voice/voice-compare/voice-*.wav
+            public/voice/voice-compare/timings.json
           if-no-files-found: error
