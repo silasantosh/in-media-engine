@@ -57,17 +57,20 @@ const ffStderr = (argv) => {
 };
 
 // Integrated loudness of a file, from ffmpeg's own loudnorm measurement.
-const measureLufs = (file) => {
+// Loudness and true peak from one loudnorm pass. loudnorm reports both in the
+// same JSON block, so there is no second measurement that can fall out of step
+// with the first, and no default to fall back on: a reading that cannot be
+// parsed is an error. The old volumedetect parse silently returned -6 dB when it
+// found nothing, which capped every take at the same 4.5 dB gain.
+const measureLoudness = (file) => {
   const out = ffStderr(['-i', file, '-af', 'loudnorm=print_format=json', '-f', 'null', '-']);
-  const m = out.match(/"input_i"\s*:\s*"(-?[\d.]+)"/);
-  return m ? Number.parseFloat(m[1]) : null;
+  const i = out.match(/"input_i"\s*:\s*"(-?[\d.]+)"/);
+  const tp = out.match(/"input_tp"\s*:\s*"(-?[\d.]+)"/);
+  if (!i || !tp) throw new Error(`could not measure ${file}: loudnorm printed no input_i/input_tp`);
+  return {lufs: Number.parseFloat(i[1]), truePeak: Number.parseFloat(tp[1])};
 };
 
-const measurePeakDb = (file) => {
-  const out = ffStderr(['-i', file, '-af', 'volumedetect', '-f', 'null', '-']);
-  const m = out.match(/max_volume:\s*(-?[\d.]+) dB/);
-  return m ? Number.parseFloat(m[1]) : -6;
-};
+const measureLufs = (file) => measureLoudness(file).lufs;
 
 const takePath = (label) => path.join(dir, `voice-${label}.wav`);
 const rawPath = (label) => path.join(dir, `voice-${label}.raw.wav`);
@@ -165,15 +168,28 @@ for (const voice of voices) {
   // One loudness for every take. A static gain is used rather than dynamic
   // normalisation, so the read's own dynamics survive; the gain is capped so the
   // true peak stays under -1.5 dBFS.
-  const inputLufs = measureLufs(raw);
-  let gainDb = inputLufs === null ? 0 : TARGET_LUFS - inputLufs;
-  const peak = measurePeakDb(raw);
-  if (peak + gainDb > -1.5) gainDb = -1.5 - peak;
-  ff(['-y', '-i', raw, '-af', `volume=${gainDb.toFixed(2)}dB`, '-ac', '1', '-ar', String(SAMPLE_RATE), '-c:a', 'pcm_s16le', normalised]);
+  // One loudness for every take, applied as a static gain so the read's own
+  // dynamics survive. When that gain would push the true peak past the ceiling,
+  // the gain is kept and a limiter holds the peak. Capping the gain instead is
+  // what left the last three takes 7 LUFS apart with two of them on full scale.
+  const measured = measureLoudness(raw);
+  const gainDb = TARGET_LUFS - measured.lufs;
+  const CEILING_DB = -1.5;
+  const limited = measured.truePeak + gainDb > CEILING_DB;
+  const filter = limited
+    ? `volume=${gainDb.toFixed(2)}dB,alimiter=level_in=1:level_out=1:limit=${(10 ** (CEILING_DB / 20)).toFixed(4)}:attack=5:release=50:level=false`
+    : `volume=${gainDb.toFixed(2)}dB`;
+  ff(['-y', '-i', raw, '-af', filter, '-ac', '1', '-ar', String(SAMPLE_RATE), '-c:a', 'pcm_s16le', normalised]);
   fs.unlinkSync(raw);
   const seconds = probeDuration(normalised);
-  takes.push({...voice, file: normalised, seconds, lufs: measureLufs(normalised), gainDb: Number(gainDb.toFixed(2)), placeholder: false});
-  console.log(`  voice ${voice.label} (${voice.speaker.padEnd(30)}) ${seconds.toFixed(2)}s  loudness ${inputLufs} -> ${TARGET_LUFS} LUFS (gain ${gainDb.toFixed(1)} dB)`);
+  const after = measureLoudness(normalised);
+  // Limiting a high-crest take costs up to about 1.5 LU before the peak settles
+  // under the ceiling, so that is the tolerance. Beyond it, something is wrong.
+  if (Math.abs(after.lufs - TARGET_LUFS) > 1.5) {
+    console.log(`  warning: ${normalised} landed at ${after.lufs} LUFS, not ${TARGET_LUFS}`);
+  }
+  takes.push({...voice, file: normalised, seconds, lufs: after.lufs, truePeak: after.truePeak, gainDb: Number(gainDb.toFixed(2)), limited, placeholder: false});
+  console.log(`  voice ${voice.label} (${voice.speaker.padEnd(30)}) ${seconds.toFixed(2)}s  ${measured.lufs} LUFS / ${measured.truePeak} dBTP -> gain ${gainDb.toFixed(1)} dB${limited ? ' with limiting' : ''} -> ${after.lufs} LUFS / ${after.truePeak} dBTP`);
 }
 
 // --only makes the named takes and stops, so the API takes and the keyless

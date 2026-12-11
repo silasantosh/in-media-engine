@@ -184,6 +184,29 @@ every take to one loudness before it is joined, or one segment will sound quiete
 than the rest; the earlier three-voice render was not normalised and its segments
 measured -20.9, -18.5 and -22.9 LUFS, a 4.4 dB spread.
 
+### Loudness matching: keep the gain, limit the peak
+
+The first four-voice run matched nothing. Every take was reported as "gain 4.5
+dB" because the peak reader fell back to a default of -6 dB whenever its
+`volumedetect` parse found nothing, and -1.5 - (-6) is 4.5 for every take
+regardless of how loud it was. Measured on the files that run produced: D -18.6
+LUFS, E -22.3, F -25.6, a 7 LU spread with D and E sitting on 0.0 dBFS.
+
+The fix reads loudness and true peak from the one `loudnorm` pass, so a missing
+reading is an error instead of a default, and it applies the full gain, holding
+the peak with `alimiter` when the gain would pass -1.5 dBTP. On the same three
+takes:
+
+| take | in | gain | limiter | out |
+| ---- | -- | ---- | ------- | --- |
+| D soham | -23.14 LUFS / -4.20 dBTP | 5.14 dB | yes | -18.31 LUFS / -1.20 dBTP |
+| E anand | -26.80 LUFS / -4.35 dBTP | 8.80 dB | yes | -19.38 LUFS / -1.19 dBTP |
+| F advait | -30.10 LUFS / -9.44 dBTP | 12.10 dB | yes | -18.27 LUFS / -1.20 dBTP |
+
+So the spread goes from 7 LU to 1.1 LU and nothing is left on full scale. The
+cost is honest: limiting pulls a high-crest take slightly under target, which is
+why E lands 1.4 LU low. The step warns when a take is more than 1.5 LU off.
+
 ### Deferred fixes from the voice comparison
 
 Two defects in the comparison renderer, both record only, to fold into the next
