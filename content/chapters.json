@@ -1,0 +1,368 @@
+{
+  "note": "Chapter videos for the SDG course. One entry per chapter: an opening picture with the chapter title and course line burned in, then the data cards, then a close. Each scene carries a fallback length in seconds; when a narration exists at public/voice/<id>/timings.json the scene lengths come from that narration instead. Sources are printed at the foot of every card and must be checked before a chapter renders.",
+  "course": "Impact Connect Learn",
+  "tts": {
+    "language": "en-IN",
+    "model": "bulbul:v3",
+    "sampleRate": 24000,
+    "note": "0.77 is the pace of take B, the chapter 2 read he picked by ear (59.31 seconds on the v1 script). It is a starting point for the set, not a universal speed: a different script reads at a different rate at the same pace, so each chapter's pace is set by measuring its own take. One Sarvam request per scene, so each card holds through the pause after its own last word. gap is the silence after each scene; a scene may override it with its own \"gap\" to let a turn breathe. tail is the hold after the last word. Model stays bulbul:v3: v2 is retired and there is no fallback.",
+    "speaker": "ishita",
+    "pace": 0.77,
+    "gap": 0.6,
+    "tail": 1.0,
+    "maxSeconds": 59,
+    "measuredTakes": [
+      {
+        "script": "chapter 2 v1, 474 characters",
+        "pace": 0.87,
+        "chars": 474,
+        "spokenSeconds": 47.28,
+        "charsPerSecond": 10.025,
+        "videoSeconds": 53.08,
+        "source": "sdg1-ch02-p0.87.qa-512a0f69.json, 11 Dec"
+      },
+      {
+        "script": "chapter 2 v1, 474 characters",
+        "pace": 0.77,
+        "chars": 474,
+        "spokenSeconds": 53.49,
+        "charsPerSecond": 8.862,
+        "videoSeconds": 59.31,
+        "source": "sdg1-ch02-p0.77.qa-3fc3b566.json, 11 Dec. This is take B, the one he picked by ear, so 0.77 is the pace of the take he approved."
+      },
+      {
+        "script": "chapter 2 v2 story, 464 characters",
+        "pace": 0.77,
+        "chars": 464,
+        "spokenSeconds": 41.77,
+        "charsPerSecond": 11.062,
+        "videoSeconds": 48.09,
+        "source": "CI render, 11 Dec, sdg1-ch02-p0.77.qa.json, read from the file by Main: model bulbul:v3, speaker ishita. Kept as the proof that the rate belongs to the script, not as a calibration: same voice, same model, same length as the row below, and 25 per cent faster."
+      },
+      {
+        "script": "chapter 2 v2 story, 464 characters",
+        "pace": 0.62,
+        "chars": 464,
+        "spokenSeconds": 53.07,
+        "charsPerSecond": 8.744,
+        "videoSeconds": 59.37,
+        "source": "CI render, 11 Dec, sdg1-ch02-p0.62.qa.json, read from the file by Main: model bulbul:v3, speaker ishita, audio 59.37s. The take delivered for his ear. 60 ms from take B's 59.31s, so 0.62 is the pace that reproduces the delivery he approved on this script."
+      }
+    ],
+    "rateNote": "Characters per second belongs to the script, not to the pace. The pace setting itself is linear and was measured on one text: 0.87 gave 10.025 and 0.77 gave 8.862 over the same 474 characters, a ratio of 1.13, which is 0.87/0.77. But scenes inside a single take measured between 6.3 and 13.3 characters per second, because commas, digits and sentence breaks decide how much silence the engine leaves. That is why the v2 story reads 25 per cent faster than v1 at the same 0.77. Never carry a rate from one script to another, and never report an estimated rate as a measured one: render the take, then measure it.",
+    "voiceOptions": "Sarvam bulbul:v3 is the only engine wired into the pipeline, and it is credit-based: Rs 2 per 1,000 characters after the free credits. Microsoft Edge neural voices through edge-tts are the one genuinely free, keyless option tested here, with three Indian-English voices, and on our line they read at comparable pitch movement to the Sarvam voices. Two limits decide the series, not the sound: edge-tts has no Odia voice at all (309 voices, none or-IN), and it is an unofficial client of the Edge read-aloud endpoint rather than a published API, so it can break or be blocked without notice. The Odia chapters therefore cannot rest on Edge: they need Sarvam's od-IN or the author's own recording.",
+    "pacePerVoice": "Pace is a per-voice setting, not a series constant. Measured 11 Dec on the voice comparison, the same 90 characters at pace 0.62, bulbul:v3 en-IN: ritu 11.13 s of speech (8.09 characters per second), priya 12.78 s (7.04), neha 15.23 s (5.91), a 37 per cent spread at one setting. Chapter 2's 464 characters at 0.62 would run 57.4, 65.9 and 78.5 seconds, so landing at 59 seconds needs 0.68, 0.78 and 0.92, with character budgets of about 426, 371 and 311. ishita needed 0.62. Set the chosen voice's pace from its own take and never carry a number across from another voice.",
+    "chapter2V2Pace": "0.62, measured: 464 characters read in 53.07 seconds of speech and a 59.37 second video, against take B's 59.31 seconds, so it is the delivery he approved. The same script at 0.77 ran 48.09 seconds, the speed he rejected. Pace itself reaches the engine correctly: 0.77 to 0.62 is a pace ratio of 1.24 and the speech times scale by 1.27."
+  },
+  "chapters": [
+    {
+      "id": "sdg1-ch01",
+      "sdg": 1,
+      "sdgName": "No Poverty",
+      "chapter": 1,
+      "course": "Impact Connect Learn",
+      "title": "The goal in India",
+      "scenes": [
+        {
+          "type": "title",
+          "seconds": 5,
+          "heading": "The goal in India",
+          "narration": "Poverty in India is counted two ways. One is money."
+        },
+        {
+          "type": "dials",
+          "seconds": 9,
+          "heading": "One measure: the money line",
+          "unit": "per cent of people",
+          "dials": [
+            {
+              "value": 5.25,
+              "max": 15,
+              "display": "5.25%",
+              "label": "Money line",
+              "caption": "Below $3.00 a day, 2022-23",
+              "accent": "amber"
+            }
+          ],
+          "note": "5.25 per cent of Indians were below the line in 2022-23",
+          "source": "Source: World Bank poverty line update, June 2025. Line at $3.00 a day, 2021 prices.",
+          "narration": "The World Bank line is now three dollars a day, and on that line 5.25 per cent of Indians were poor in 2022-23."
+        },
+        {
+          "type": "dials",
+          "seconds": 8,
+          "heading": "The other: what a household lacks",
+          "unit": "per cent of people",
+          "dials": [
+            {
+              "value": 11.28,
+              "max": 15,
+              "display": "11.28%",
+              "label": "Deprivation",
+              "caption": "Twelve indicators, 2022-23",
+              "accent": "green"
+            }
+          ],
+          "note": "NITI Aayog counts twelve things a household may lack, from nutrition to a bank account",
+          "source": "Source: NITI Aayog National Multidimensional Poverty Index, 2022-23.",
+          "narration": "The other is deprivation. NITI Aayog counts twelve things a household may lack, from nutrition to a bank account."
+        },
+        {
+          "type": "bars",
+          "seconds": 12,
+          "heading": "Poverty fell from 29.17 to 11.28",
+          "max": 35,
+          "bars": [
+            {
+              "label": "2013-14",
+              "value": 29.17,
+              "tone": "amber"
+            },
+            {
+              "label": "2022-23",
+              "value": 11.28,
+              "tone": "green"
+            }
+          ],
+          "stats": [
+            {
+              "value": "29.17",
+              "label": "2013-14",
+              "tone": "amber"
+            },
+            {
+              "value": "11.28",
+              "label": "2022-23",
+              "tone": "green"
+            }
+          ],
+          "note": "Per cent of people in multidimensional poverty",
+          "source": "Source: NITI Aayog National Multidimensional Poverty Index, 2022-23, on the 2013-14 baseline.",
+          "narration": "On that measure poverty fell from 29 per cent to 11 per cent between 2013-14 and 2022-23. Both numbers are official. They measure different things."
+        },
+        {
+          "type": "close",
+          "seconds": 5,
+          "heading": "Pick the one your work will move",
+          "narration": "Pick the one your work will move, and say so before you start."
+        }
+      ],
+      "voice": "recording"
+    },
+    {
+      "id": "sdg1-ch02",
+      "sdg": 1,
+      "sdgName": "No Poverty",
+      "chapter": 2,
+      "course": "Impact Connect Learn",
+      "title": "Who works on it, state by state",
+      "scenes": [
+        {
+          "type": "title",
+          "seconds": 6,
+          "heading": "Who works on it, state by state",
+          "source": "Illustration, not a case study. Figures: MCA, USQ 2457, 3 August 2026, FY 2023-24.",
+          "narration": "In Bihar, a woman asks her panchayat for work."
+        },
+        {
+          "type": "bars",
+          "seconds": 8,
+          "heading": "CSR received in 2023-24, rupees crore",
+          "max": 7000,
+          "bars": [
+            {
+              "label": "Maharashtra",
+              "value": 6283.97,
+              "tone": "green"
+            },
+            {
+              "label": "Gujarat",
+              "value": 2780.14,
+              "tone": "mint"
+            },
+            {
+              "label": "Karnataka",
+              "value": 2328.53,
+              "tone": "mint"
+            },
+            {
+              "label": "Tamil Nadu",
+              "value": 2055.31,
+              "tone": "mint"
+            },
+            {
+              "label": "Uttar Pradesh",
+              "value": 1590.66,
+              "tone": "mint"
+            },
+            {
+              "label": "Bihar",
+              "value": 261.62,
+              "tone": "amber"
+            }
+          ],
+          "stats": [
+            {
+              "value": "6,284",
+              "label": "Maharashtra",
+              "tone": "green"
+            },
+            {
+              "value": "262",
+              "label": "Bihar",
+              "tone": "amber"
+            }
+          ],
+          "note": "Rupees crore, FY 2023-24",
+          "source": "Source: MCA, state-wise CSR FY 2023-24, Lok Sabha USQ 2457, 3 August 2026.",
+          "narration": "Her state received 262 crore rupees of CSR. Maharashtra received 6,284."
+        },
+        {
+          "type": "list",
+          "seconds": 7,
+          "heading": "One state, twenty-four times the other",
+          "groups": [
+            {
+              "items": [
+                {
+                  "num": "261.62 crore rupees",
+                  "text": "Bihar"
+                },
+                {
+                  "num": "6,283.97 crore rupees",
+                  "text": "Maharashtra"
+                },
+                {
+                  "text": "Same year, same law"
+                }
+              ]
+            }
+          ],
+          "source": "Source: MCA, USQ 2457, 3 August 2026. 6,283.97 divided by 261.62.",
+          "narration": "So the pot near her is one twenty-fourth the size.",
+          "labelWidth": 470,
+          "labelTone": "amber",
+          "textTone": "forest"
+        },
+        {
+          "type": "list",
+          "seconds": 7,
+          "heading": "Two public registers list everyone who can help",
+          "groups": [
+            {
+              "items": [
+                {
+                  "num": "csr.gov.in",
+                  "text": "every CSR project a company files"
+                },
+                {
+                  "num": "NGO Darpan",
+                  "text": "every registered non-profit"
+                },
+                {
+                  "text": "Both are open to anyone"
+                }
+              ]
+            }
+          ],
+          "source": "Sources: MCA, csr.gov.in; NITI Aayog, NGO Darpan (ngodarpan.gov.in).",
+          "narration": "Two public registers list everyone who can help. Both are open to anyone.",
+          "labelWidth": 340,
+          "labelTone": "forest",
+          "textTone": "forest"
+        },
+        {
+          "type": "list",
+          "seconds": 7,
+          "heading": "She reads where the money already goes",
+          "groups": [
+            {
+              "items": [
+                {
+                  "num": "01",
+                  "text": "Search CSR projects by state on csr.gov.in"
+                },
+                {
+                  "num": "02",
+                  "text": "Look the organisation up on Darpan"
+                },
+                {
+                  "num": "03",
+                  "text": "Then verify it on the organisation's own documents"
+                }
+              ]
+            }
+          ],
+          "source": "Sources: MCA, csr.gov.in; NITI Aayog, NGO Darpan.",
+          "narration": "She stops asking who has money, and reads where it goes.",
+          "gap": 1.1,
+          "labelWidth": 88,
+          "labelTone": "amber",
+          "textTone": "forest"
+        },
+        {
+          "type": "dials",
+          "seconds": 6,
+          "heading": "One rupee in five has no state",
+          "unit": "per cent of CSR",
+          "dials": [
+            {
+              "value": 20,
+              "max": 100,
+              "display": "20%",
+              "label": "No state named",
+              "caption": "PAN India, 7,066.44 crore",
+              "accent": "amber"
+            },
+            {
+              "value": 80,
+              "max": 100,
+              "display": "80%",
+              "label": "A state named",
+              "caption": "Of 35,917.98 crore",
+              "accent": "green"
+            }
+          ],
+          "note": "One rupee in five is filed with no state at all",
+          "source": "Source: MCA, USQ 2457, 3 August 2026. 7,066.44 of 35,917.98 crore, 19.7 per cent.",
+          "narration": "Seven thousand crore rupees named no state."
+        },
+        {
+          "type": "list",
+          "seconds": 6,
+          "heading": "Her district is not in the total",
+          "groups": [
+            {
+              "items": [
+                {
+                  "num": "01",
+                  "text": "MCA publishes state-wise totals"
+                },
+                {
+                  "num": "02",
+                  "text": "District-wise CSR: not published"
+                },
+                {
+                  "num": "03",
+                  "text": "So she builds her own list",
+                  "tone": "amber"
+                }
+              ]
+            }
+          ],
+          "source": "Source: MCA, csr.gov.in and USQ 2457. State-wise totals are published, district-wise are not.",
+          "narration": "No district-wise split is published. She builds her own list.",
+          "labelWidth": 88,
+          "labelTone": "amber",
+          "textTone": "forest"
+        },
+        {
+          "type": "close",
+          "seconds": 8,
+          "heading": "The money is public before it is spent",
+          "narration": "The money is public before it is spent. That is the whole skill."
+        }
+      ]
+    }
+  ]
+}

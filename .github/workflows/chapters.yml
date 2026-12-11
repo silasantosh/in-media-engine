@@ -23,6 +23,13 @@ on:
         description: 'Generate narration with Sarvam first'
         type: boolean
         default: false
+      pace:
+        description: 'Speaking rate for the narration, 1.0 is normal, lower is slower. Required, because the right pace belongs to the script: 0.77 on chapter 2 v1, and 0.62 on the v2 story that reads faster at the same setting.'
+        required: true
+      samples:
+        description: 'Only make the voice samples for chapter 2 (no render)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -49,8 +56,39 @@ jobs:
         env:
           ASKED: ${{ inputs.chapters }}
 
+      - name: Usage guard
+        if: ${{ inputs.voice }}
+        # Read-only on purpose: this job sums the characters the manifest needs
+        # and refuses the run if the free reserve would be passed. It never
+        # writes usage/usage.json, because a workflow with contents: read cannot
+        # persist an increment and parallel jobs would all read the same total.
+        run: node scripts/usage-guard.mjs ${{ inputs.chapters }}
+
+  samples:
+    needs: plan
+    if: ${{ inputs.samples }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: Voice samples
+        run: node scripts/voice-samples.mjs
+        env:
+          SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-samples
+          path: out/voice-samples/
+          if-no-files-found: error
+
   render:
     needs: plan
+    if: ${{ !inputs.samples }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -68,16 +106,16 @@ jobs:
 
       - name: Narration
         if: ${{ inputs.voice }}
-        run: node scripts/chapter-voice.mjs --chapter ${{ matrix.chapter }}
+        run: node scripts/chapter-voice.mjs --chapter ${{ matrix.chapter }} --pace ${{ inputs.pace }}
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
 
       - name: Render
-        run: node scripts/render-chapter.mjs ${{ matrix.chapter }}
+        run: node scripts/render-chapter.mjs ${{ matrix.chapter }} --out-name ${{ matrix.chapter }}-p${{ inputs.pace }}
 
       - uses: actions/upload-artifact@v4
         with:
-          name: chapter-${{ matrix.chapter }}
+          name: chapter-${{ matrix.chapter }}-p${{ inputs.pace }}
           path: |
-            out/chapters/${{ matrix.chapter }}/
+            out/chapters/${{ matrix.chapter }}-p${{ inputs.pace }}/
           if-no-files-found: error
