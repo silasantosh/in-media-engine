@@ -50,10 +50,14 @@ const tts = manifest.tts ?? {};
 const language = tts.language ?? 'en-IN';
 const speaker = tts.speaker;
 const model = tts.model ?? 'bulbul:v3';
+if (model !== 'bulbul:v3') {
+  console.error(`refused: model ${model}. bulbul:v2 is retired; the engine voice is bulbul:v3 and there is no fallback.`);
+  process.exit(1);
+}
 const sampleRate = tts.sampleRate ?? 24000;
 
 if (!speaker) {
-  console.error('chapters.json needs a tts.speaker');
+  console.error('chapters.json has no tts.speaker yet. The speaker is chosen by ear from the samples; set it there and run again.');
   process.exit(1);
 }
 

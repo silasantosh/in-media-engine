@@ -27,7 +27,7 @@ Forest `#123B2E`, Impact Green `#0E6B45`, Signal Amber `#F2A93B`, Slate
 
 ```jsonc
 {
-  "tts": {"language": "en-IN", "speaker": "anushka", "model": "bulbul:v3", "sampleRate": 24000},
+  "tts": {"language": "en-IN", "speaker": "priya", "model": "bulbul:v3", "sampleRate": 24000},
   "chapters": [
     {
       "id": "sdg1-ch01",
@@ -69,7 +69,9 @@ follows the words.
 node scripts/chapter-voice.mjs --chapter sdg1-ch02   # needs SARVAM_API_KEY
 ```
 
-One Sarvam request per chapter (`bulbul:v3`, `anushka`, `en-IN`, 24 kHz). It
+One Sarvam request per chapter (`bulbul:v3`, `en-IN`, 24 kHz). The speaker is set
+in `tts` once it is picked by ear; a chapter with no speaker fails loudly. v2 is
+retired and no script falls back to it. It
 writes `public/voice/<id>/voiceover.mp3` and `public/voice/<id>/timings.json`,
 and adds the character count to `usage/usage.json`. The free reserve is 26,000
 characters; the script refuses to start a request that would pass it. Narration
@@ -99,11 +101,15 @@ every cut point, and a short hold after the last word.
 node scripts/voice-samples.mjs        # four samples of chapter 2's opening line
 ```
 
-Same line, same pace, pitch and loudness, four model and speaker pairs
-(`bulbul:v3` with priya, ishita and kavya; `bulbul:v2` with anushka). The files
-land in `out/voice-samples/` named `<model>-<speaker>.wav`. On Actions, dispatch
-with `samples` ticked and the four files come back as the `voice-samples`
-artifact. The chosen pair goes into `tts` in `content/chapters.json`.
+Same line, same pace, pitch and loudness, one `bulbul:v3` speaker per file:
+priya, ishita and kavya. The files land in `out/voice-samples/` as
+`<model>-<speaker>.mp3`, 96 kbps mono. On Actions, dispatch with `samples`
+ticked and they come back as the `voice-samples` artifact. The chosen speaker
+goes into `tts` in `content/chapters.json`.
+
+Anything sent for someone to listen to is mp3 or ogg, never wav: WhatsApp
+rejects audio/wav outright. The sample step transcodes whatever container
+Sarvam returns, so the delivered file is always mp3.
 
 ## The character reserve
 

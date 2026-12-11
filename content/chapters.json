@@ -3,10 +3,9 @@
   "course": "Impact Connect Learn",
   "tts": {
     "language": "en-IN",
-    "speaker": "anushka",
     "model": "bulbul:v3",
     "sampleRate": 24000,
-    "note": "One Sarvam request per chapter for the whole script; scene lengths come from the narration. The speaker must be confirmed on the first run: an unaccepted speaker fails loudly instead of falling back."
+    "note": "One Sarvam request per chapter for the whole script; scene lengths come from the narration. The speaker is chosen by ear and set here once picked. A chapter with no speaker fails loudly instead of guessing, and the model stays bulbul:v3: v2 is retired and there is no fallback to it anywhere."
   },
   "chapters": [
     {

@@ -24,7 +24,7 @@ on:
         type: boolean
         default: false
       samples:
-        description: 'Only make the four voice samples for chapter 2 (no render)'
+        description: 'Only make the voice samples for chapter 2 (no render)'
         type: boolean
         default: false
 
@@ -73,7 +73,7 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - name: Four voice samples
+      - name: Voice samples
         run: node scripts/voice-samples.mjs
         env:
           SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}

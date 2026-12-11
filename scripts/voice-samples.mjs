@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Four voice samples of one line, so a speaker can be chosen by ear.
 //
-// Same text, same pace, pitch and loudness, four model/speaker pairs. Writes
-// out/voice-samples/<model>-<speaker>.wav and prints the character count for
+// Same text, same pace, pitch and loudness, one pair per file. Writes
+// out/voice-samples/<model>-<speaker>.mp3 and prints the character count for
 // each. A pair that errors is reported and dropped; the rest still run.
 //
 // Needs SARVAM_API_KEY in the environment. Nothing is written to
@@ -11,6 +11,8 @@
 // Usage: node scripts/voice-samples.mjs [--chapter sdg1-ch02] [--scene 1]
 import fs from 'node:fs';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
+import {audioExtension} from './audio-ext.mjs';
 
 const args = Object.fromEntries(
   process.argv
@@ -47,11 +49,11 @@ const sampleRate = manifest.tts?.sampleRate ?? 24000;
 
 // One pair per sample. Pace, pitch and loudness are held at the API defaults
 // for every one of them, so the only thing that differs is model and speaker.
+// bulbul:v3 only: v2 is retired, and there is no fallback to it anywhere.
 const pairs = [
   {model: 'bulbul:v3', speaker: 'priya'},
   {model: 'bulbul:v3', speaker: 'ishita'},
   {model: 'bulbul:v3', speaker: 'kavya'},
-  {model: 'bulbul:v2', speaker: 'anushka'},
 ];
 
 const outDir = path.join('out/voice-samples');
@@ -91,9 +93,14 @@ for (const {model, speaker} of pairs) {
     console.error(`  ${model} / ${speaker}: no audio in the response`);
     continue;
   }
-  const name = `${model.replace(':', '-')}-${speaker}.wav`;
+  // WhatsApp will not take audio/wav, so every listening file is 96 kbps mp3:
+  // whatever container Sarvam returns is transcoded before it leaves here.
+  const raw = path.join(outDir, `.${model.replace(':', '-')}-${speaker}${audioExtension(Buffer.from(b64, 'base64'))}`);
+  fs.writeFileSync(raw, Buffer.from(b64, 'base64'));
+  const name = `${model.replace(':', '-')}-${speaker}.mp3`;
   const file = path.join(outDir, name);
-  fs.writeFileSync(file, Buffer.from(b64, 'base64'));
+  execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-i', raw, '-b:a', '96k', '-ac', '1', file]);
+  fs.unlinkSync(raw);
   made.push({file, name, model, speaker, chars: text.length});
   console.log(`  ${model} / ${speaker}: ${file}`);
 }
