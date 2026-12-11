@@ -154,6 +154,22 @@ export function renderChapter(id, outName = id) {
     audio: audio ? {codec: audio.codec_name, channels: audio.channels} : null,
     narration: hasNarration,
     samplePointsFrom: sampleSource,
+    // What the narration setting produced, so a pace choice can be repeated
+    // exactly instead of re-guessed: the pace sent to Sarvam, and the measured
+    // speaking rate of the audio the picture was cut to.
+    pace: timings
+      ? {
+          pace: timings.pace ?? null,
+          model: timings.model ?? null,
+          speaker: timings.speaker ?? null,
+          chars: timings.chars ?? null,
+          spokenSeconds: timings.spokenSeconds ?? null,
+          charsPerSecond: timings.charsPerSecond ?? null,
+          gapSec: timings.gapSec ?? null,
+          tailSec: timings.tailSec ?? null,
+          audioSeconds: timings.durationSec ?? null,
+        }
+      : null,
     scenes: chapter.scenes.map((scene, i) => ({
       index: i + 1,
       type: scene.type,
@@ -168,6 +184,11 @@ export function renderChapter(id, outName = id) {
   fs.writeFileSync(path.join(dir, `${outName}.qa.json`), `${JSON.stringify(qa, null, 2)}\n`);
   console.log(`QA sheet: ${qa.sheet}`);
   console.log(`Duration ${qa.durationSeconds}s, ${qa.width}x${qa.height}, ${qa.fps} fps, audio ${qa.audio ? qa.audio.codec : 'none'}`);
+  if (qa.pace?.charsPerSecond) {
+    console.log(
+      `Pace ${qa.pace.pace} with ${qa.pace.speaker}: ${qa.pace.charsPerSecond} characters per second, ${qa.pace.audioSeconds}s of narration`,
+    );
+  }
   return qa;
 }
 

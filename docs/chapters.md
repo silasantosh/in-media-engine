@@ -81,6 +81,18 @@ afterwards: 1.0 is normal, lower is slower, and a slower read has real pauses
 rather than stretched audio. `--out-name` on the render keeps two takes of the
 same chapter side by side, for a pace comparison.
 
+### What a pace number means
+
+A pace is only repeatable if the pipeline records what it produced. Every voice
+run writes the measured speaking rate into `timings.json`: the characters of
+script, the seconds of actual speech, and `charsPerSecond`. The render copies
+that into `<out>.qa.json` under `pace`, and prints it. So "pace 0.87" is a
+setting with a measured meaning, not a guess to re-make next time.
+
+To move a chapter from one length to another, the rate gives the factor
+directly: `new pace = old pace x (spoken seconds now / spoken seconds wanted)`.
+Scene gaps and the tail are added on top and do not scale with pace.
+
 One Sarvam request per chapter (`bulbul:v3`, `en-IN`, 24 kHz). The speaker is set
 in `tts` once it is picked by ear; a chapter with no speaker fails loudly. v2 is
 retired and no script falls back to it. It

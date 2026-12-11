@@ -98,6 +98,11 @@ if (used + needed > RESERVE) {
 
 const dir = path.join('public/voice', id);
 fs.mkdirSync(dir, {recursive: true});
+// Clear the previous take first, so a run that fails halfway cannot leave a
+// stale voiceover for a later render to pick up.
+for (const file of fs.readdirSync(dir)) {
+  if (/^(scene-\d+|voiceover|silence|tail|concat)/.test(file)) fs.unlinkSync(path.join(dir, file));
+}
 const probeDuration = (file) =>
   Number.parseFloat(
     execFileSync(
@@ -173,6 +178,11 @@ execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-f', 'concat', 
 execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-i', voiceover, '-ac', '1', '-b:a', '96k', path.join(dir, 'voiceover-listening.mp3')]);
 
 const totalAudio = probeDuration(voiceover);
+// What the pace setting actually produced: characters of script per second of
+// finished audio, measured, not assumed. This is the number that makes a pace
+// choice repeatable instead of a guess next time.
+const spokenSeconds = pieces.reduce((sum, piece) => sum + piece.seconds, 0);
+const charsPerSecond = Number((needed / spokenSeconds).toFixed(3));
 let cursor = 0;
 const scenes = pieces.map((piece, i) => {
   const frames = Math.round((piece.seconds + gap) * FPS);
@@ -200,6 +210,9 @@ fs.writeFileSync(
       model,
       speaker,
       pace,
+      chars: needed,
+      spokenSeconds: Number(spokenSeconds.toFixed(2)),
+      charsPerSecond,
       gapSec: gap,
       tailSec: tail,
       durationSec: Number(totalAudio.toFixed(2)),
@@ -212,4 +225,5 @@ fs.writeFileSync(
 );
 
 console.log(`${id}: ${pieces.length} scenes, audio ${totalAudio.toFixed(2)}s, video ${(totalFrames / FPS).toFixed(2)}s at pace ${pace}`);
+console.log(`${id}: pace ${pace} reads ${charsPerSecond} characters per second (${needed} characters in ${spokenSeconds.toFixed(2)}s of speech)`);
 console.log(`${id}: ${needed} characters, committed usage stays ${used} of ${RESERVE} until usage/usage.json is updated by hand`);
