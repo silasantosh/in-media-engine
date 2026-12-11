@@ -213,7 +213,7 @@
         {
           "type": "list",
           "seconds": 7,
-          "heading": "Two free registers list everyone who can help",
+          "heading": "Two public registers list everyone who can help",
           "groups": [
             {
               "items": [
@@ -232,7 +232,7 @@
             }
           ],
           "source": "Sources: MCA, csr.gov.in; NITI Aayog, NGO Darpan (ngodarpan.gov.in).",
-          "narration": "Two free registers list everyone who can help. Both are open to anyone.",
+          "narration": "Two public registers list everyone who can help. Both are open to anyone.",
           "labelWidth": 340,
           "labelTone": "forest",
           "textTone": "forest"
