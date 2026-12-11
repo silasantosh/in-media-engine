@@ -165,9 +165,6 @@ for (const voice of voices) {
     console.log(`  voice ${voice.label} (${voice.speaker.padEnd(30)}) ${seconds.toFixed(2)}s  PLACEHOLDER silence: ${error.message.split('\n')[0]}`);
     continue;
   }
-  // One loudness for every take. A static gain is used rather than dynamic
-  // normalisation, so the read's own dynamics survive; the gain is capped so the
-  // true peak stays under -1.5 dBFS.
   // One loudness for every take, applied as a static gain so the read's own
   // dynamics survive. When that gain would push the true peak past the ceiling,
   // the gain is kept and a limiter holds the peak. Capping the gain instead is
