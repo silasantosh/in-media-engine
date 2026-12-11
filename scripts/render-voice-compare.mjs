@@ -36,12 +36,17 @@ execFileSync(
   {stdio: 'inherit'},
 );
 
-const probe = (entry) =>
-  execFileSync('npx', ['remotion', 'ffprobe', '-v', 'error', '-select_streams', entry, '-show_entries', 'stream=codec_name,width,height', '-show_entries', 'format=duration', '-of', 'json', mp4], {
+// Both streams are probed: the video stream carries width and height, the audio
+// stream carries the codec. Reading only the first stream reported h264 as the
+// audio codec, which is wrong whenever there is sound.
+const probe = () =>
+  execFileSync('npx', ['remotion', 'ffprobe', '-v', 'error', '-show_entries', 'stream=codec_type,codec_name,width,height,channels,sample_rate', '-show_entries', 'format=duration', '-of', 'json', mp4], {
     encoding: 'utf8',
   });
 
-const meta = JSON.parse(probe('v:0'));
+const meta = JSON.parse(probe());
+const videoStream = (meta.streams ?? []).find((s) => s.codec_type === 'video') ?? {};
+const audioStream = (meta.streams ?? []).find((s) => s.codec_type === 'audio') ?? null;
 const durationSeconds = Number.parseFloat(meta.format?.duration ?? '0');
 const bytes = fs.readFileSync(mp4);
 const qa = {
@@ -50,11 +55,11 @@ const qa = {
   bytes: bytes.length,
   sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
   durationSeconds,
-  width: meta.streams?.[0]?.width ?? 1920,
-  height: meta.streams?.[0]?.height ?? 1080,
+  width: videoStream.width ?? 1920,
+  height: videoStream.height ?? 1080,
   fps: FPS,
-  audio: meta.streams?.find((s) => s.codec_name) ? {codec: meta.streams[0].codec_name} : null,
-  durationEstimated: !timings,
+  audio: audioStream ? {codec: audioStream.codec_name, channels: audioStream.channels, sampleRate: audioStream.sample_rate} : null,
+  durationEstimated: Boolean(timings?.provisional) || !timings,
   pace: timings ? {pace: timings.pace, model: timings.model, language: timings.language, chars: timings.chars} : null,
   segments: timings?.segments ?? [],
   voices: manifest.voices,

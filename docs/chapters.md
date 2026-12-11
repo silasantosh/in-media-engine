@@ -163,6 +163,27 @@ A pace chosen for one voice means nothing for another, and the character budget
 moves with it. Set the pace from the chosen voice's own take, exactly as the
 rate is measured from its own script.
 
+### Free voice options, and why Edge cannot carry the series
+
+Sarvam is the only engine wired into the pipeline and it is credit-based: Rs 2
+per 1,000 characters once the free credits are gone. Microsoft Edge's neural
+voices, reached through `edge-tts`, are the one genuinely free and keyless
+option: three Indian-English voices (two female, one male), no account, no card,
+and on the comparison line they read at comparable pitch movement to the Sarvam
+voices. Two limits, not the sound, decide the series:
+
+- There is no Odia voice. The Edge catalogue has 309 voices, including Hindi
+  (hi-IN-SwaraNeural, hi-IN-MadhurNeural), and not one `or-IN`.
+- `edge-tts` is an unofficial client of the read-aloud endpoint inside Microsoft
+  Edge. It is not a published API, there is no SLA, and it can break, throttle or
+  be blocked without notice.
+
+So the Odia chapters cannot rest on Edge. They need Sarvam's `od-IN` or the
+author's own recording. Any voice comparison that mixes engines must normalise
+every take to one loudness before it is joined, or one segment will sound quieter
+than the rest; the earlier three-voice render was not normalised and its segments
+measured -20.9, -18.5 and -22.9 LUFS, a 4.4 dB spread.
+
 ### Deferred fixes from the voice comparison
 
 Two defects in the comparison renderer, both record only, to fold into the next

@@ -1,19 +1,22 @@
 #!/usr/bin/env node
-// One line of the chapter script, read three times in three voices, so a voice
-// can be chosen in a single watch instead of one sample at a time.
+// The same line of the chapter script, read in several voices at one pace, cut
+// into one labelled video, so a voice can be chosen in a single watch.
 //
-// Same text, same pace, same pitch and loudness for every take: the only thing
-// that differs is the speaker. The takes are joined with a fixed hold before
-// each one, and timings.json tells the VoiceCompare composition where each
-// voice starts, so the label on screen matches the voice being heard.
+// Two engines, because a voice set that stays inside one engine cannot tell us
+// whether the engine is the problem:
+//   sarvam - bulbul:v3 through the API, needs SARVAM_API_KEY
+//   edge   - Microsoft Edge neural voices through edge-tts, no key at all
 //
-// Needs SARVAM_API_KEY. Writes nothing to usage/usage.json: the same read-only
-// rule as scripts/usage-guard.mjs. Prints the characters spent.
+// Every take is normalised to one loudness before it is joined, so no segment
+// sounds quieter than the rest, and the measured loudness is recorded per take.
+// A take already on disk is reused, so the API takes and the keyless takes can
+// be made on different machines and assembled wherever all of them exist.
 //
-// Usage: node scripts/voice-compare.mjs [--pace 0.62] [--speakers ritu,priya,neha]
+// Usage:
+//   node scripts/voice-compare.mjs [--pace 0.62] [--placeholder-missing]
 import fs from 'node:fs';
 import path from 'node:path';
-import {execFileSync} from 'node:child_process';
+import {execFileSync, spawnSync} from 'node:child_process';
 import {audioExtension} from './audio-ext.mjs';
 
 const FPS = 30;
@@ -23,67 +26,63 @@ const args = Object.fromEntries(
     .map((a, i, arr) => (a.startsWith('--') ? [a.slice(2), arr[i + 1]] : null))
     .filter(Boolean),
 );
-
-const key = process.env.SARVAM_API_KEY;
-if (!key) {
-  console.error('SARVAM_API_KEY missing. The comparison is never faked: run this where the key lives.');
-  process.exit(1);
-}
+const placeholderMissing = process.argv.includes('--placeholder-missing');
 
 const manifest = JSON.parse(fs.readFileSync('content/voice-compare.json', 'utf8'));
 const pace = Number(args.pace ?? manifest.pace ?? 0.62);
 const language = manifest.language ?? 'en-IN';
 const model = manifest.model ?? 'bulbul:v3';
 const SAMPLE_RATE = manifest.sampleRate ?? 24000;
+const TARGET_LUFS = Number(manifest.loudnessLufs ?? -18);
 const text = manifest.text.trim();
-const voices = args.speakers
-  ? args.speakers.split(',').map((speaker, i) => ({label: String.fromCharCode(65 + i), speaker: speaker.trim()}))
-  : manifest.voices;
+const only = args.only ? args.only.split(',').map((l) => l.trim().toUpperCase()) : null;
+const voices = only ? manifest.voices.filter((v) => only.includes(v.label)) : manifest.voices;
 
-if (model !== 'bulbul:v3') {
-  console.error(`refused: model ${model}. The series is voiced on bulbul:v3, which is the model that carries Odia.`);
-  process.exit(1);
-}
-
+const key = process.env.SARVAM_API_KEY;
 const dir = path.join('public/voice/voice-compare');
 fs.mkdirSync(dir, {recursive: true});
-for (const file of fs.readdirSync(dir)) {
-  if (/^(voice-|silence-|voiceover|concat)/.test(file)) fs.unlinkSync(path.join(dir, file));
-}
 
+const ff = (argv) => execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', ...argv]);
 const probeDuration = (file) =>
   Number.parseFloat(
-    execFileSync(
-      'npx',
-      ['remotion', 'ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file],
-      {encoding: 'utf8'},
-    ).trim(),
+    execFileSync('npx', ['remotion', 'ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], {
+      encoding: 'utf8',
+    }).trim(),
   );
 
-const silenceFor = (seconds) => {
-  const file = path.join(dir, `silence-${String(seconds).replace('.', '_')}.wav`);
-  if (!fs.existsSync(file)) {
-    execFileSync('npx', [
-      'remotion', 'ffmpeg', '-v', 'error', '-y',
-      '-f', 'lavfi', '-i', `anullsrc=r=${SAMPLE_RATE}:cl=mono`,
-      '-t', String(seconds), '-c:a', 'pcm_s16le', file,
-    ]);
-  }
-  return file;
+// ffmpeg reports its measurements on stderr, so both streams are read.
+const ffStderr = (argv) => {
+  const res = spawnSync('npx', ['remotion', 'ffmpeg', '-hide_banner', '-nostats', ...argv], {encoding: 'utf8'});
+  return `${res.stderr ?? ''}${res.stdout ?? ''}`;
 };
 
-console.log(`${voices.length} voices, ${text.length} characters each, ${text.length * voices.length} characters in total`);
-console.log(`pace ${pace}, ${model}, ${language}, ${SAMPLE_RATE} Hz\n`);
+// Integrated loudness of a file, from ffmpeg's own loudnorm measurement.
+const measureLufs = (file) => {
+  const out = ffStderr(['-i', file, '-af', 'loudnorm=print_format=json', '-f', 'null', '-']);
+  const m = out.match(/"input_i"\s*:\s*"(-?[\d.]+)"/);
+  return m ? Number.parseFloat(m[1]) : null;
+};
 
-const takes = [];
-for (const {label, speaker} of voices) {
+const measurePeakDb = (file) => {
+  const out = ffStderr(['-i', file, '-af', 'volumedetect', '-f', 'null', '-']);
+  const m = out.match(/max_volume:\s*(-?[\d.]+) dB/);
+  return m ? Number.parseFloat(m[1]) : -6;
+};
+
+const takePath = (label) => path.join(dir, `voice-${label}.wav`);
+const rawPath = (label) => path.join(dir, `voice-${label}.raw.wav`);
+
+const synthesizeSarvam = async (voice) => {
+  if (!key) {
+    throw new Error(`voice ${voice.label} (${voice.speaker}) needs SARVAM_API_KEY, and this machine does not have it`);
+  }
   const res = await fetch('https://api.sarvam.ai/text-to-speech', {
     method: 'POST',
     headers: {'api-subscription-key': key, 'content-type': 'application/json'},
     body: JSON.stringify({
       text,
       target_language_code: language,
-      speaker,
+      speaker: voice.speaker,
       model,
       pace,
       pitch: 0,
@@ -93,34 +92,102 @@ for (const {label, speaker} of voices) {
     }),
   });
   if (!res.ok) {
-    console.error(`voice ${label} (${speaker}): Sarvam API ${res.status}: ${(await res.text()).slice(0, 300)}`);
-    process.exit(1);
+    throw new Error(`voice ${voice.label} (${voice.speaker}): Sarvam API ${res.status}: ${(await res.text()).slice(0, 300)}`);
   }
   const body = await res.json();
   const b64 = body.audios?.[0];
-  if (!b64) {
-    console.error(`voice ${label} (${speaker}): Sarvam returned no audio`);
-    process.exit(1);
-  }
+  if (!b64) throw new Error(`voice ${voice.label} (${voice.speaker}): Sarvam returned no audio`);
   const bytes = Buffer.from(b64, 'base64');
   const ext = audioExtension(bytes);
-  const raw = path.join(dir, `voice-${label}.src${ext}`);
-  fs.writeFileSync(raw, bytes);
-  // The raw bytes never share a path with the normalised file, so a wav reply
-  // cannot collide with the file ffmpeg is about to write.
-  const pcm = path.join(dir, `voice-${label}.wav`);
-  execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-i', raw, '-ac', '1', '-ar', String(SAMPLE_RATE), '-c:a', 'pcm_s16le', pcm]);
-  if (raw !== pcm) fs.unlinkSync(raw);
-  const seconds = probeDuration(pcm);
-  takes.push({label, speaker, file: pcm, seconds});
-  console.log(`  voice ${label} (${speaker.padEnd(8)}) ${seconds.toFixed(2)}s`);
+  const src = path.join(dir, `voice-${voice.label}.src${ext}`);
+  fs.writeFileSync(src, bytes);
+  // The raw reply never shares a path with the normalised file: a wav reply
+  // would otherwise collide with the file ffmpeg is about to write.
+  const out = rawPath(voice.label);
+  ff(['-y', '-i', src, '-ac', '1', '-ar', String(SAMPLE_RATE), '-c:a', 'pcm_s16le', out]);
+  if (src !== out) fs.unlinkSync(src);
+  return out;
+};
+
+const synthesizeEdge = (voice) => {
+  const mp3 = path.join(dir, `voice-${voice.label}.src.mp3`);
+  execFileSync('edge-tts', [
+    '--voice', voice.speaker,
+    `--rate=${voice.rate ?? '-20%'}`,
+    '--text', text,
+    '--write-media', mp3,
+  ], {stdio: ['ignore', 'ignore', 'inherit']});
+  const out = rawPath(voice.label);
+  ff(['-y', '-i', mp3, '-ac', '1', '-ar', String(SAMPLE_RATE), '-c:a', 'pcm_s16le', out]);
+  fs.unlinkSync(mp3);
+  return out;
+};
+
+const silenceFor = (seconds) => {
+  const file = path.join(dir, `silence-${String(seconds).replace('.', '_')}.wav`);
+  if (!fs.existsSync(file)) {
+    ff(['-y', '-f', 'lavfi', '-i', `anullsrc=r=${SAMPLE_RATE}:cl=mono`, '-t', String(seconds), '-c:a', 'pcm_s16le', file]);
+  }
+  return file;
+};
+
+console.log(`${voices.length} voices, ${text.length} characters each, ${text.length * voices.length} characters of script in total`);
+
+const takes = [];
+const missing = [];
+for (const voice of voices) {
+  const normalised = takePath(voice.label);
+  if (fs.existsSync(normalised)) {
+    const seconds = probeDuration(normalised);
+    takes.push({...voice, file: normalised, seconds, lufs: measureLufs(normalised), placeholder: false, reused: true});
+    console.log(`  voice ${voice.label} (${voice.speaker.padEnd(30)}) ${seconds.toFixed(2)}s  reused`);
+    continue;
+  }
+  let raw = null;
+  try {
+    if (voice.engine === 'edge') {
+      raw = synthesizeEdge(voice);
+    } else if (voice.engine === 'sarvam') {
+      raw = await synthesizeSarvam(voice);
+    } else {
+      throw new Error(`voice ${voice.label}: unknown engine ${voice.engine}`);
+    }
+  } catch (error) {
+    if (!placeholderMissing) throw error;
+    missing.push(voice.label);
+    const seconds = 11;
+    const file = rawPath(voice.label);
+    ff(['-y', '-f', 'lavfi', '-i', `anullsrc=r=${SAMPLE_RATE}:cl=mono`, '-t', String(seconds), '-c:a', 'pcm_s16le', file]);
+    takes.push({...voice, file, seconds, lufs: null, placeholder: true});
+    console.log(`  voice ${voice.label} (${voice.speaker.padEnd(30)}) ${seconds.toFixed(2)}s  PLACEHOLDER silence: ${error.message.split('\n')[0]}`);
+    continue;
+  }
+  // One loudness for every take. A static gain is used rather than dynamic
+  // normalisation, so the read's own dynamics survive; the gain is capped so the
+  // true peak stays under -1.5 dBFS.
+  const inputLufs = measureLufs(raw);
+  let gainDb = inputLufs === null ? 0 : TARGET_LUFS - inputLufs;
+  const peak = measurePeakDb(raw);
+  if (peak + gainDb > -1.5) gainDb = -1.5 - peak;
+  ff(['-y', '-i', raw, '-af', `volume=${gainDb.toFixed(2)}dB`, '-ac', '1', '-ar', String(SAMPLE_RATE), '-c:a', 'pcm_s16le', normalised]);
+  fs.unlinkSync(raw);
+  const seconds = probeDuration(normalised);
+  takes.push({...voice, file: normalised, seconds, lufs: measureLufs(normalised), gainDb: Number(gainDb.toFixed(2)), placeholder: false});
+  console.log(`  voice ${voice.label} (${voice.speaker.padEnd(30)}) ${seconds.toFixed(2)}s  loudness ${inputLufs} -> ${TARGET_LUFS} LUFS (gain ${gainDb.toFixed(1)} dB)`);
 }
 
-// One track: a lead-in so the label is read before the voice starts, then each
-// take with a fixed hold between them, then a tail so the last one is not cut.
-const leadIn = Number(manifest.leadInSec ?? 1.8);
-const gap = Number(manifest.gapSec ?? 1.6);
-const tail = Number(manifest.tailSec ?? 2.2);
+// --only makes the named takes and stops, so the API takes and the keyless
+// takes can be produced on two machines without either needing both engines.
+if (only) {
+  takes.forEach((t) => console.log(`  made ${t.label} ${t.speaker}: ${takePath(t.label)}`));
+  console.log(`--only ${only.join(',')}: takes written, nothing assembled.`);
+  process.exit(0);
+}
+
+const provisional = takes.some((t) => t.placeholder);
+const leadIn = Number(manifest.leadInSec ?? 1);
+const gap = Number(manifest.gapSec ?? 0.8);
+const tail = Number(manifest.tailSec ?? 1);
 const lead = silenceFor(leadIn);
 const between = silenceFor(gap);
 const end = silenceFor(tail);
@@ -134,11 +201,8 @@ takes.forEach((take, i) => {
 order.push(end);
 fs.writeFileSync(list, order.map((f) => `file '${path.resolve(f)}'`).join('\n') + '\n');
 const voiceover = path.join(dir, 'voiceover.wav');
-execFileSync('npx', ['remotion', 'ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', voiceover]);
-execFileSync('npx', [
-  'remotion', 'ffmpeg', '-v', 'error', '-y', '-i', voiceover,
-  '-codec:a', 'libmp3lame', '-q:a', '4', path.join(dir, 'voiceover-listening.mp3'),
-]);
+ff(['-y', '-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', voiceover]);
+ff(['-y', '-i', voiceover, '-codec:a', 'libmp3lame', '-q:a', '4', path.join(dir, 'voiceover-listening.mp3')]);
 
 let cursor = leadIn;
 const segments = takes.map((take, i) => {
@@ -151,8 +215,10 @@ const segments = takes.map((take, i) => {
   return {
     label: take.label,
     speaker: take.speaker,
+    engine: take.engine,
     startSec: Number(startSec.toFixed(2)),
     seconds: Number(take.seconds.toFixed(2)),
+    lufs: take.lufs,
     frames,
     audioFrames,
   };
@@ -163,13 +229,14 @@ fs.writeFileSync(
   path.join(dir, 'timings.json'),
   `${JSON.stringify(
     {
-      provisional: false,
+      provisional,
       audioFile: 'voice/voice-compare/voiceover.wav',
       listeningFile: 'voice/voice-compare/voiceover-listening.mp3',
       fps: FPS,
       model,
       language,
       pace,
+      targetLufs: TARGET_LUFS,
       chars: text.length,
       text,
       segments,
@@ -181,7 +248,9 @@ fs.writeFileSync(
 );
 
 segments.forEach((s) => {
-  console.log(`  segment ${s.label} starts ${s.startSec}s, speaks ${s.seconds}s, ${s.frames} frames`);
+  console.log(`  segment ${s.label} ${s.speaker.padEnd(30)} starts ${String(s.startSec).padStart(5)}s  speaks ${s.seconds}s  ${s.lufs ?? '-'} LUFS`);
 });
 console.log(`video ${(totalFrames / FPS).toFixed(2)}s at ${FPS} fps`);
-console.log(`${text.length * takes.length} characters spent (${takes.length} takes of ${text.length})`);
+if (provisional) {
+  console.log(`PROVISIONAL: ${missing.join(', ')} is silence, not a voice. The render will say so.`);
+}
