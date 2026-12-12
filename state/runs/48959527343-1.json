@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "status": "ok",
+  "completed_at": "2026-12-12T09:47:54.019736+00:00",
+  "new_entries": 4,
+  "queue_count": 721,
+  "sites": [
+    {
+      "site": "isorepublic-video",
+      "started_at": "2026-12-12T09:46:43.972826+00:00",
+      "finished_at": "2026-12-12T09:47:00.238497+00:00",
+      "new_entries": 0,
+      "fetched_pages": 0,
+      "status": "ok",
+      "errors": []
+    },
+    {
+      "site": "isorepublic",
+      "started_at": "2026-12-12T09:47:00.238515+00:00",
+      "finished_at": "2026-12-12T09:47:26.001203+00:00",
+      "new_entries": 2,
+      "fetched_pages": 2,
+      "status": "ok",
+      "errors": []
+    },
+    {
+      "site": "negativespace",
+      "started_at": "2026-12-12T09:47:26.001220+00:00",
+      "finished_at": "2026-12-12T09:47:54.018883+00:00",
+      "new_entries": 2,
+      "fetched_pages": 2,
+      "status": "ok",
+      "errors": []
+    }
+  ],
+  "run_url": "https://github.com/silasantosh/in-media-engine/actions/runs/48959527343",
+  "observed_at": "2026-12-12T09:47:54.082741+00:00"
+}
