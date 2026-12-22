@@ -1,0 +1,26 @@
+[
+ {
+  "day": 1,
+  "module": "TIPS",
+  "hook": "Make your first video in one minute",
+  "points": 3
+ },
+ {
+  "day": 2,
+  "module": "IDEAS",
+  "hook": "Turn a list into a video",
+  "points": 3
+ },
+ {
+  "day": 3,
+  "module": "GUIDE",
+  "hook": "Add your own voice, automatically",
+  "points": 3
+ },
+ {
+  "day": 4,
+  "module": "GUIDE",
+  "hook": "Check your video before you post",
+  "points": 3
+ }
+]
