@@ -1355,6 +1355,644 @@
     "source": "https://impact-connect.in/donate/",
     "note": "Donate page words: Explore giving routes and check the original organisation before making a donation. Impact Connect does not process donations. Script repeats exactly that; first how-to entry per the calendar plan (days 61-90: how-to and recaps)."
    }
+  },
+  {
+   "day": 62,
+   "module": "Guide",
+   "hook": "Three ways to register an NGO",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Trust, society or Section 8 company",
+    "All three can apply for 12A, 80G and FCRA later"
+   ],
+   "lines_hi": [
+    "NGO register करने के तीन रास्ते हैं",
+    "impact-connect.in पर Guides खोलिए",
+    "trust, society या Section 8 company, तीनों चलते हैं",
+    "trust सबसे आसान, society membership के लिए, Section 8 सबसे मज़बूत signal",
+    "कौन सा चुनें, यह आपके काम पर तय होता है"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/registration/",
+    "note": "Guide page: most Indian nonprofits register in one of three forms; a trust is the simplest, a society suits membership-driven groups, a Section 8 company gives the strongest governance signal; you can register under any and still apply for 12A, 80G and FCRA later."
+   }
+  },
+  {
+   "day": 63,
+   "module": "Guide",
+   "hook": "Trust: two trustees and a deed",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Two or more trustees, then a trust deed",
+    "Register the deed at your state sub-registrar"
+   ],
+   "lines_hi": [
+    "trust बनाना सबसे आसान है",
+    "impact-connect.in पर Guides खोलिए",
+    "दो या ज़्यादा trustees चाहिए और एक trust deed",
+    "deed में objectives और trustee details लिखिए",
+    "फिर state के sub-registrar office में register कराइए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/registration/",
+    "note": "Guide step 1 and 2: trust needs two or more trustees and a trust deed; draft the deed with objectives and trustee details, then register it at the sub-registrar office in your state."
+   }
+  },
+  {
+   "day": 64,
+   "module": "Guide",
+   "hook": "Society: seven founding members",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "At least seven founding members",
+    "File memorandum and rules with the state registrar"
+   ],
+   "lines_hi": [
+    "society के लिए सात founding members चाहिए",
+    "impact-connect.in पर Guides खोलिए",
+    "memorandum of association और rules तैयार कीजिए",
+    "state के registrar of societies के पास file कीजिए",
+    "membership वाले groups के लिए society ठीक रहती है"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/registration/",
+    "note": "Guide step 1 and 3: a society needs at least seven founding members with a memorandum and rules, filed with the state's registrar of societies; societies suit membership-driven groups."
+   }
+  },
+  {
+   "day": 65,
+   "module": "Guide",
+   "hook": "Section 8: register through MCA",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Incorporated through the MCA, not for profit",
+    "Longer to set up, more annual compliance"
+   ],
+   "lines_hi": [
+    "Section 8 company MCA से बनती है",
+    "impact-connect.in पर Guides खोलिए",
+    "कंपनी जैसी होती है, पर profit के लिए नहीं",
+    "SPICe+ form से mca.gov.in पर apply होता है",
+    "funders और companies अक्सर इसे पसंद करते हैं"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/registration/",
+    "note": "Guide step 4: for a Section 8 company, apply through the MCA portal using the SPICe+ incorporation form; it takes longer and has more annual compliance, but funders and companies often prefer it."
+   }
+  },
+  {
+   "day": 66,
+   "module": "Guide",
+   "hook": "PAN and bank account before donations",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "PAN in the organisation's name",
+    "Bank account before you accept any donation"
+   ],
+   "lines_hi": [
+    "registration के बाद PAN बनवाइए",
+    "impact-connect.in पर Guides खोलिए",
+    "PAN organisation के नाम पर होता है",
+    "फिर organisation के नाम से bank account खोलिए",
+    "donation लेने से पहले ये दोनों पूरे होने चाहिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/registration/",
+    "note": "Guide step 5: after registration, apply for a PAN in the organisation's name and open a bank account before you accept any donations."
+   }
+  },
+  {
+   "day": 67,
+   "module": "Guide",
+   "hook": "12A and 80G do different jobs",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "12A exempts your own surplus from tax",
+    "80G lets your donors claim a deduction"
+   ],
+   "lines_hi": [
+    "12A और 80G एक जैसे नहीं हैं",
+    "impact-connect.in पर Guides खोलिए",
+    "12A आपके organisation का surplus income tax से exempt करता है",
+    "80G आपके donors को deduction दिलाता है",
+    "इसलिए 80G fundraising आसान बनाता है"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/80g-12a/",
+    "note": "Guide page: 12A registration exempts your organisation's own surplus from income tax; 80G registration lets your donors claim a deduction on their donations, which makes fundraising much easier."
+   }
+  },
+  {
+   "day": 68,
+   "module": "Guide",
+   "hook": "Papers you need for 12A and 80G",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Registration proof, PAN and your deed",
+    "Activity details and accounts if you have them"
+   ],
+   "lines_hi": [
+    "कागज़ पहले जमा कीजिए",
+    "impact-connect.in पर Guides खोलिए",
+    "registration proof, NGO का PAN और deed चाहिए",
+    "activity की जानकारी और accounts भी रखिए",
+    "फिर income tax portal पर account बनाइए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/80g-12a/",
+    "note": "Guide step 1 and 2: base documents are registration proof, the NGO's PAN card, memorandum or deed, activity details and accounts if you have them; then create an account on incometax.gov.in under the charitable or religious trust category."
+   }
+  },
+  {
+   "day": 69,
+   "module": "Guide",
+   "hook": "One form covers 12A and 80G",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Form 104, earlier called Form 10A",
+    "New organisations usually get three years provisional"
+   ],
+   "lines_hi": [
+    "एक ही form दोनों के लिए है",
+    "impact-connect.in पर Guides खोलिए",
+    "Form 104, पहले इसे Form 10A कहते थे",
+    "इससे 12A और 80G दोनों की application जाती है",
+    "नए organisations को पहले तीन साल का provisional approval मिलता है"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/80g-12a/",
+    "note": "Guide step 3: file Form 104 online (called Form 10A before 1 April 2026); one form covers both 12A and 80G; new organisations usually receive provisional approval first, valid for three years."
+   }
+  },
+  {
+   "day": 70,
+   "module": "Guide",
+   "hook": "Renew before the provisional ends",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Form 105, earlier Form 10AB",
+    "Apply at least six months before it lapses"
+   ],
+   "lines_hi": [
+    "provisional खत्म होने से पहले apply कीजिए",
+    "impact-connect.in पर Guides खोलिए",
+    "regular registration के लिए Form 105 भरना है",
+    "पहले इसे Form 10AB कहते थे",
+    "छह महीने पहले apply कर दीजिए, gap न पड़े"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/80g-12a/",
+    "note": "Guide step 4: after provisional approval, apply for regular registration through Form 105 (earlier Form 10AB) at least six months before the provisional period ends, and within six months of starting activities."
+   }
+  },
+  {
+   "day": 71,
+   "module": "Guide",
+   "hook": "Receipts need your 80G number",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Print the 80G number on donation receipts",
+    "File Form 113 every year"
+   ],
+   "lines_hi": [
+    "80G मिलने के बाद receipt पर number छपवाइए",
+    "impact-connect.in पर Guides खोलिए",
+    "donor को deduction तभी मिलता है जब receipt पर 80G number हो",
+    "हर साल donation statement भरना है",
+    "यह अब Form 113 है, पहले Form 10BD था"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/80g-12a/",
+    "note": "Guide step 6: once you have 80G, issue donation receipts with your 80G approval number so donors can claim their deduction, and file the donation statement (Form 113, earlier Form 10BD) each year."
+   }
+  },
+  {
+   "day": 72,
+   "module": "Guide",
+   "hook": "CSR money needs CSR-1 first",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "MCA registration since April 2021",
+    "Companies verify your CSR number"
+   ],
+   "lines_hi": [
+    "CSR पैसा लेने के लिए CSR-1 चाहिए",
+    "impact-connect.in पर Guides खोलिए",
+    "अप्रैल 2021 से MCA में register होना ज़रूरी है",
+    "Form CSR-1 भरने पर CSR Registration Number मिलता है",
+    "companies उसी number से आपको verify करती हैं"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/csr-1/",
+    "note": "Guide page: since April 2021 your organisation can receive CSR money only if it is registered with the Ministry of Corporate Affairs; you file Form CSR-1 online and receive a CSR Registration Number that companies use to verify you."
+   }
+  },
+  {
+   "day": 73,
+   "module": "Guide",
+   "hook": "Who can file CSR-1",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Section 8, trust or society",
+    "Valid 12A and 80G, three years of similar work"
+   ],
+   "lines_hi": [
+    "हर NGO CSR-1 नहीं भर सकती",
+    "impact-connect.in पर Guides खोलिए",
+    "Section 8 company, public trust या society होना चाहिए",
+    "12A और 80G valid होने चाहिए",
+    "तीन साल का similar काम का record भी चाहिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/csr-1/",
+    "note": "Guide step 1: eligibility is a Section 8 company, registered public trust or registered society with valid 12A and 80G and a three-year track record of similar work; entities set up by a company or by government are exempt from the track-record condition."
+   }
+  },
+  {
+   "day": 74,
+   "module": "Guide",
+   "hook": "A professional must sign your CSR-1",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Part B needs a CA, CS or CMA",
+    "You cannot file it without that signature"
+   ],
+   "lines_hi": [
+    "CSR-1 अकेले file नहीं होता",
+    "impact-connect.in पर Guides खोलिए",
+    "Part B पर practising CA, CS या CMA का sign चाहिए",
+    "यह certification अनिवार्य है",
+    "sign के बिना form आगे नहीं बढ़ता"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/csr-1/",
+    "note": "Guide step 4: have a practising chartered accountant, company secretary or cost accountant verify and digitally sign the form (Part B); this professional certification is mandatory and you cannot file CSR-1 without it."
+   }
+  },
+  {
+   "day": 75,
+   "module": "Guide",
+   "hook": "Foreign funds need FCRA first",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "MHA registration or prior permission",
+    "Receiving without it is a serious offence"
+   ],
+   "lines_hi": [
+    "विदेशी पैसा लेने से पहले FCRA चाहिए",
+    "impact-connect.in पर Guides खोलिए",
+    "Ministry of Home Affairs से registration या prior permission",
+    "इसके बिना foreign contribution लेना गंभीर अपराध है",
+    "पहले तय कीजिए आपको कौन सा route चाहिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/fcra/",
+    "note": "Guide page: your organisation needs FCRA registration (or prior permission) from the Ministry of Home Affairs before it can legally receive any foreign contribution; receiving foreign funds without it is a serious offence."
+   }
+  },
+  {
+   "day": 76,
+   "module": "Guide",
+   "hook": "FCRA money goes to one account",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Designated FCRA account at SBI, New Delhi",
+    "All foreign contributions land there"
+   ],
+   "lines_hi": [
+    "FCRA का पैसा एक ही account में आता है",
+    "impact-connect.in पर Guides खोलिए",
+    "SBI New Delhi Main Branch में designated account खुलता है",
+    "apply करने से पहले यह account खोलना होता है",
+    "सारा foreign contribution उसी में आना चाहिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/fcra/",
+    "note": "Guide step 2: open the designated FCRA bank account at the State Bank of India Main Branch in New Delhi before applying; all foreign contributions must land in this account."
+   }
+  },
+  {
+   "day": 77,
+   "module": "Guide",
+   "hook": "FCRA lasts five years",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Renewal window opens a year early",
+    "Do not wait for the last month"
+   ],
+   "lines_hi": [
+    "FCRA पाँच साल के लिए होता है",
+    "impact-connect.in पर Guides खोलिए",
+    "renewal की window expiry से एक साल पहले खुलती है",
+    "आखिरी महीने तक मत रुकिए",
+    "expiry से पहले renewal file कर दीजिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/fcra/",
+    "note": "Guide step 5: registration is valid for five years; apply for renewal well before expiry, the window opens one year before and you should not wait for the last month."
+   }
+  },
+  {
+   "day": 78,
+   "module": "Guide",
+   "hook": "FC-4 every year by 31 December",
+   "points": [
+    "Open Guides on impact-connect.in",
+    "Annual return even if nothing came",
+    "Keep bank and use records clean"
+   ],
+   "lines_hi": [
+    "हर साल FC-4 भरना है",
+    "impact-connect.in पर Guides खोलिए",
+    "31 दिसंबर तक annual return जाता है",
+    "पैसा न आया हो तब भी form भरना होता है",
+    "bank और खर्च का record साफ रखिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/guides/fcra/",
+    "note": "Guide step 6: every year file the annual return (Form FC-4) by 31 December, even if you received nothing, and keep your bank and utilisation records clean for inspection."
+   }
+  },
+  {
+   "day": 79,
+   "module": "How-to",
+   "hook": "Impact Connect does not charge",
+   "points": [
+    "Open impact-connect.in",
+    "No charge for nonprofits, volunteers, donors or companies",
+    "Some partner links pay us and are labelled"
+   ],
+   "lines_hi": [
+    "Impact Connect पैसा नहीं लेता",
+    "impact-connect.in खोलिए",
+    "nonprofits, volunteers, donors, companies, किसी से charge नहीं",
+    "कोई paid listing नहीं है",
+    "कुछ partner links से commission मिल सकता है, वह label होता है"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/faqs/",
+    "note": "FAQ: Impact Connect does not charge nonprofits, volunteers, donors or companies; there are no paid listings; a few partner links may earn a commission and are always labelled."
+   }
+  },
+  {
+   "day": 80,
+   "module": "How-to",
+   "hook": "Eight languages in the app",
+   "points": [
+    "Open impact-connect.in",
+    "English, Hindi, Odia, Telugu, Tamil",
+    "Malayalam, Kannada and Urdu too"
+   ],
+   "lines_hi": [
+    "app आठ भाषाओं में चलता है",
+    "impact-connect.in खोलिए",
+    "English, Hindi, Odia, Telugu और Tamil",
+    "Malayalam, Kannada और Urdu भी शामिल हैं",
+    "ऊपर language picker से भाषा बदलिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/faqs/",
+    "note": "FAQ: the app supports eight languages, English, Hindi, Odia, Telugu, Tamil, Malayalam, Kannada and Urdu, switched from the language picker at the top of any page."
+   }
+  },
+  {
+   "day": 81,
+   "module": "How-to",
+   "hook": "What verified means here",
+   "points": [
+    "Open impact-connect.in",
+    "Identity checked against official records",
+    "It is not a claim about projects or impact"
+   ],
+   "lines_hi": [
+    "verified का मतलब समझिए",
+    "impact-connect.in खोलिए",
+    "verified organisation की identity official records से जाँची जाती है",
+    "यह सिर्फ़ identity की जाँच है",
+    "project, impact या donation के दावों की नहीं"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/faqs/",
+    "note": "FAQ: a verified organisation has passed an identity check against official records; verification covers identity only and is separate from any project, impact or donation claims the organisation makes."
+   }
+  },
+  {
+   "day": 82,
+   "module": "How-to",
+   "hook": "Donations happen on the NGO's own page",
+   "points": [
+    "Open Donate on impact-connect.in",
+    "We show verified organisations and link out",
+    "Impact Connect does not process donations"
+   ],
+   "lines_hi": [
+    "पैसा Impact Connect से नहीं जाता",
+    "impact-connect.in पर Donate खोलिए",
+    "हम verified organisations दिखाते हैं और उनके page पर भेजते हैं",
+    "donation उनकी अपनी website या payment page पर होता है",
+    "receipt उसी organisation से माँगिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/faqs/",
+    "note": "FAQ: donations always happen on the nonprofit's own website or payment page; Impact Connect shows verified organisations and links to their official page, and does not process donations."
+   }
+  },
+  {
+   "day": 83,
+   "module": "How-to",
+   "hook": "Only what you choose is public",
+   "points": [
+    "Open impact-connect.in",
+    "Your history and drafts stay on your device",
+    "Nothing is public before review"
+   ],
+   "lines_hi": [
+    "आपकी जानकारी अपने आप public नहीं होती",
+    "impact-connect.in खोलिए",
+    "history और drafts आपके device पर रहते हैं",
+    "जो आप publish करना चुनें, वही दिखता है",
+    "review से पहले कुछ भी सार्वजनिक नहीं होता"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/faqs/",
+    "note": "FAQ: only what you choose to publish is public; your history and drafts stay on this device; nothing you submit becomes public before review."
+   }
+  },
+  {
+   "day": 84,
+   "module": "How-to",
+   "hook": "Bulletin: post a need, get it checked",
+   "points": [
+    "Open Bulletin on impact-connect.in",
+    "Verified organisations post needs and updates",
+    "Posts are reviewed before they appear"
+   ],
+   "lines_hi": [
+    "bulletin पर ज़रूरत लिखिए",
+    "impact-connect.in पर Bulletin खोलिए",
+    "verified organisations need और update post कर सकती हैं",
+    "हर post review के बाद दिखता है",
+    "अपने state के posts भी देख सकते हैं"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/bulletin/",
+    "note": "Bulletin page: nonprofits and community groups post updates here, filter by cause or place; FAQ: verified organisations can post needs and updates from the bulletin, and posts are reviewed before they appear publicly."
+   }
+  },
+  {
+   "day": 85,
+   "module": "How-to",
+   "hook": "Learn: guides, courses, training",
+   "points": [
+    "Open Learn on impact-connect.in",
+    "Checked providers only",
+    "Filter by topic and cost, cost is on each item"
+   ],
+   "lines_hi": [
+    "Learn में courses और training मिलते हैं",
+    "impact-connect.in पर Learn खोलिए",
+    "सिर्फ़ checked providers के resources हैं",
+    "topic और cost से filter कीजिए",
+    "हर resource पर cost लिखा होता है"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/learn/",
+    "note": "Learn page: guides, courses and training for nonprofit teams from checked providers; filter by topic and cost, and the cost is shown on each resource."
+   }
+  },
+  {
+   "day": 86,
+   "module": "How-to",
+   "hook": "Library: saved references, not live calls",
+   "points": [
+    "Open Library on impact-connect.in",
+    "Browse links by area and topic",
+    "Check details at the original source"
+   ],
+   "lines_hi": [
+    "library में references रखे हैं",
+    "impact-connect.in पर Library खोलिए",
+    "area और topic से links मिलते हैं",
+    "ये saved references हैं, चालू calls की list नहीं",
+    "dates और eligibility original source पर देखिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/library/",
+    "note": "Library page: browse links by area and topic; these are saved references, not a list of currently open calls; check details at the original source."
+   }
+  },
+  {
+   "day": 87,
+   "module": "How-to",
+   "hook": "Statistics: only what is recorded",
+   "points": [
+    "Open Statistics on impact-connect.in",
+    "Choose day, month, six months or year",
+    "If a number is not there, it is not estimated"
+   ],
+   "lines_hi": [
+    "numbers सिर्फ़ जो record होता है वही दिखता है",
+    "impact-connect.in पर Statistics खोलिए",
+    "day, month, छह महीने या साल चुनिए",
+    "devices, actions और projects के counts दिखते हैं",
+    "जो number नहीं है, वह अनुमान से नहीं भरा जाता"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/statistics/",
+    "note": "Statistics page: anonymous usage, honestly counted; choose a period of day, month, six months or year; only counts the app actually records, and if a number is not there it is not estimated."
+   }
+  },
+  {
+   "day": 88,
+   "module": "How-to",
+   "hook": "Goal planner: idea to next steps",
+   "points": [
+    "Open Goal planner on impact-connect.in",
+    "Turn an idea into clear goals",
+    "Then list the next step for each"
+   ],
+   "lines_hi": [
+    "idea से goals बनाइए",
+    "impact-connect.in पर Goal planner खोलिए",
+    "अपना idea एक लाइन में लिखिए",
+    "उसके साफ़ goals बनाइए",
+    "हर goal के आगे अगला कदम लिखिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/project-planner/",
+    "note": "Goal planner page: turn an idea into clear goals and next steps."
+   }
+  },
+  {
+   "day": 89,
+   "module": "How-to",
+   "hook": "Experts: specialist profiles",
+   "points": [
+    "Open Experts on impact-connect.in",
+    "Browse specialist profiles",
+    "Each links to public professional details"
+   ],
+   "lines_hi": [
+    "expert ढूँढना आसान है",
+    "impact-connect.in पर Experts खोलिए",
+    "specialist profiles देखिए",
+    "हर profile पर public professional links हैं",
+    "किसी से जुड़ने से पहले खुद जाँच कीजिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/experts/",
+    "note": "Experts page: browse specialist profiles and public professional links."
+   }
+  },
+  {
+   "day": 90,
+   "module": "How-to",
+   "hook": "Events: check the organiser first",
+   "points": [
+    "Open Events on impact-connect.in",
+    "Reviewed workshops and training",
+    "Dates and prices can change"
+   ],
+   "lines_hi": [
+    "events देखकर पहले जाँच कीजिए",
+    "impact-connect.in पर Events खोलिए",
+    "reviewed workshops और training की list है",
+    "date और price बदल सकते हैं",
+    "register करने से पहले organiser से पुष्टि कीजिए"
+   ],
+   "reviewed": {
+    "date": "2026-12-29",
+    "source": "https://impact-connect.in/events/",
+    "note": "Events page: reviewed workshops, training and events; dates and prices may change, so check the organiser before registering."
+   }
   }
  ],
  "tts": {
