@@ -32,8 +32,21 @@ try{
  const bytes=fs.readFileSync(file);
  staged=await api('/ig/upload?ttl=3600',{method:'PUT',headers:{'Content-Type':'video/mp4','Content-Length':String(bytes.length)},body:bytes});
  if(!staged.url?.startsWith(base+'/v/'))throw Error('Unexpected staging response');
- const caption=`${content.hook}\n\n${content.points.join('\n')}\n\nimpact-connect.in`;
- const container=await api('/ig/container',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video_url:staged.url,caption})});
+ // The narration is an AI voice, so the caption says so in plain words, right
+ // under the hook where it is visible before the "more" cut, and the container
+ // asks Instagram to carry its own AI label as well.
+ const disclosure='The voice in this video is AI-generated.';
+ const caption=`${content.hook}\n\n${disclosure}\n\n${content.points.join('\n')}\n\nimpact-connect.in`;
+ let container;
+ try{
+  container=await api('/ig/container',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video_url:staged.url,caption,is_ai_generated:true})});
+ }catch(labelError){
+  // The caption line is the disclosure that must not be skipped. If the route
+  // does not forward the platform flag yet, publish with the caption line and say
+  // so in the log, rather than losing the day's post over a missing flag.
+  console.warn('AI label not accepted by the route, publishing with the caption line only:',String(labelError.message).slice(0,140));
+  container=await api('/ig/container',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video_url:staged.url,caption})});
+ }
  if(!/^\d+$/.test(container.id||''))throw Error('No container id');
  let ready=false;
  for(let n=0;n<30;n++){
