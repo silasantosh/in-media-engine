@@ -26,9 +26,12 @@ export type TimedLine = {text: string; start: number; duration: number};
 
 const Hook: React.FC<{text: string; moduleName: string}> = ({text, moduleName}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
-  const scale = spring({frame, fps, config: {damping: 14, stiffness: 120}});
-  const opacity = interpolate(frame, [0, 12], [0, 1], {extrapolateRight: 'clamp'});
+  const {durationInFrames} = useVideoConfig();
+  // Frame 0 is the reel's cover: Instagram's thumb_offset defaults to 0 and a
+  // Reel's grid tile is that frame. So the title has to be fully on screen at
+  // frame 0. The card still moves, it just does not fade in from nothing.
+  const scale = interpolate(frame, [0, durationInFrames], [1, 1.035], {extrapolateRight: 'clamp'});
+  const opacity = 1;
   return (
     <AbsoluteFill
       style={{justifyContent: 'center', alignItems: 'center', padding: 90, opacity}}
