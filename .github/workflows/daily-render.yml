@@ -40,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       ready: ${{ steps.check.outputs.ready }}
+      slot_date: ${{ steps.check.outputs.slot_date }}
     steps:
       - uses: actions/checkout@v4
       - name: Check content, budget and publication state
@@ -78,9 +79,15 @@ jobs:
           assert.match(assess(sample,'short',0,'published'),/already/);
           assert.match(assess(undefined,'short',0,''),/no content/);
           const ledgerKey=type==='long'?today+'-long-youtube':today+'-short-instagram';
-          const reason=assess(c.days.find(d=>d.day===day),type,u.total_chars,p[ledgerKey]?.state);
+          // A post that publishes just after midnight IST lands in the NEXT day's
+          // key while still being the previous day's video. Compare the day number
+          // too, so yesterday's late post cannot hold today's slot shut.
+          const previous=p[ledgerKey];
+          const previousState=previous&&Number(previous.day)===Number(day)?previous.state:undefined;
+          const reason=assess(c.days.find(d=>d.day===day),type,u.total_chars,previousState);
           const ready=reason==='ready';
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'ready='+ready+'\n');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,'slot_date='+today+'\n');
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## Daily video readiness\nDate: '+today+'; day: '+day+'; type: '+type+'\n\n'+reason+'\n\nNine preflight safety assertions passed. A held result is not a completed render or post.\n');
           console.log('Preflight tests passed. '+reason);
           NODE
@@ -136,8 +143,10 @@ jobs:
         id: duplicate
         env:
           TYPE: ${{ steps.pick.outputs.type }}
+          DAY: ${{ steps.pick.outputs.day }}
+          SLOT_DATE: ${{ needs.readiness.outputs.slot_date }}
         run: |
-          node -e 'const fs=require("fs");const date=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Kolkata"});const p="usage/publishing.json";const r=fs.existsSync(p)?JSON.parse(fs.readFileSync(p)):{};const state=r[date+"-short-instagram"]?.state;if(process.env.TYPE==="short"&&["publishing","uncertain"].includes(state))throw Error("Previous publication uncertain; reconcile before retry");fs.appendFileSync(process.env.GITHUB_OUTPUT,"skip="+(process.env.TYPE==="short"&&state==="published")+"\n");'
+          node -e 'const fs=require("fs");const date=process.env.SLOT_DATE;const p="usage/publishing.json";const r=fs.existsSync(p)?JSON.parse(fs.readFileSync(p)):{};const e=r[date+"-short-instagram"];const state=(e&&Number(e.day)===Number(process.env.DAY))?e.state:undefined;if(process.env.TYPE==="short"&&["publishing","uncertain"].includes(state))throw Error("Previous publication uncertain; reconcile before retry");fs.appendFileSync(process.env.GITHUB_OUTPUT,"skip="+(process.env.TYPE==="short"&&state==="published")+"\n");'
 
       - name: Generate voiceover (Sarvam Bulbul v3)
         if: steps.duplicate.outputs.skip != 'true'
@@ -197,6 +206,7 @@ jobs:
         env:
           IG_ADMIN_KEY: ${{ secrets.IG_ADMIN_KEY }}
           DAY: ${{ steps.pick.outputs.day }}
+          SLOT_DATE: ${{ needs.readiness.outputs.slot_date }}
 
       - name: Record failure for owner notifications
         if: failure()

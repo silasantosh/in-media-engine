@@ -7,7 +7,9 @@ const day=Number(dayArg);
 const cal=JSON.parse(fs.readFileSync('content/shorts.json','utf8'));
 const content=cal.days.find(d=>d.day===day);
 if(!key||!content?.reviewed?.source)throw Error('Missing IG credential or reviewed content; refusing publication');
-const date=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+// The slot date comes from the run, not from the clock at send time: a publish
+// that finishes after midnight IST belongs to the slot it started in.
+const date=process.env.SLOT_DATE||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
 const ledger='usage/publishing.json';
 const records=fs.existsSync(ledger)?JSON.parse(fs.readFileSync(ledger,'utf8')):{};
 const id=`${date}-short-instagram`;
