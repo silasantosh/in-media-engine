@@ -23,8 +23,11 @@ async function api(path,options={}){
  const r=await fetch(base+path,{...options,headers:{'X-IG-Key':key,...options.headers}});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(`IG route ${path.split('?')[0]} HTTP ${r.status}`);return j;
 }
-if(records[id]?.state==='published'){console.log('Already published',records[id].media_id);process.exit(0);}
-if(records[id]?.state==='publishing'||records[id]?.state==='uncertain')throw Error('Previous publish outcome uncertain. Reconcile before retry; no duplicate sent.');
+// The entry only blocks when it is the same content day: a late post that lands
+// under the next day's key is a different video and must not hold this slot shut.
+const sameDay=records[id]&&Number(records[id].day)===Number(day);
+if(sameDay&&records[id].state==='published'){console.log('Already published',records[id].media_id);process.exit(0);}
+if(sameDay&&(records[id].state==='publishing'||records[id].state==='uncertain'))throw Error('Previous publish outcome uncertain. Reconcile before retry; no duplicate sent.');
 const me=await api('/ig/me');if(me.username!=='impactconnect.india')throw Error('Wrong Instagram account');
 const status=await api('/ig/status');if(!status.connected)throw Error('Instagram disconnected');
 // Refresh only near expiry, never once per render.
