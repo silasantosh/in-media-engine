@@ -33,6 +33,7 @@ concurrency:
 permissions:
   contents: write
   issues: write
+  actions: read
 
 jobs:
   readiness:
@@ -43,11 +44,36 @@ jobs:
       slot_date: ${{ steps.check.outputs.slot_date }}
     steps:
       - uses: actions/checkout@v4
+      - name: Guard against a duplicate same-slot run
+        id: dupe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          # Main, 31 Dec 2026: two dispatches today both passed readiness because the
+          # ledger row is only written once the first run starts publishing. Read the
+          # runs list instead: any other run for this workflow that is queued or
+          # running inside today's IST slot means this one must not start.
+          SLOT_DAY=$(TZ=Asia/Kolkata date +%F)
+          SLOT_START=$(TZ=Asia/Kolkata date -d "$SLOT_DAY 00:00" -u +%Y-%m-%dT%H:%M:%SZ)
+          echo "slot day (IST): $SLOT_DAY, window starts $SLOT_START UTC, this run $RUN_ID"
+          BODY=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/daily-render.yml/runs?created=%3E%3D${SLOT_START}&per_page=100")
+          SHAPE=$(printf '%s' "$BODY" | jq -r 'has("workflow_runs") and (.workflow_runs|type=="array")' 2>/dev/null || echo false)
+          if [ "$SHAPE" != "true" ]; then
+            echo "could not read the runs list; refusing to start a job blind. body: $(printf '%s' "$BODY" | head -c 300)"
+            echo "dupe=error" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+          ACTIVE=$(printf '%s' "$BODY" | jq -r --arg rid "$RUN_ID" '[.workflow_runs[]? | select((.id|tostring) != $rid) | select(.status=="queued" or .status=="in_progress")] | length')
+          echo "other queued or running runs for this slot: $ACTIVE"
+          if [ "$ACTIVE" != "0" ]; then echo "dupe=true" >> "$GITHUB_OUTPUT"; else echo "dupe=false" >> "$GITHUB_OUTPUT"; fi
       - name: Check content, budget and publication state
         id: check
         env:
           INPUT_DAY: ${{ inputs.day }}
           INPUT_TYPE: ${{ inputs.type }}
+          DUPE: ${{ steps.dupe.outputs.dupe }}
         run: |
           node <<'NODE'
           const fs=require('fs'),assert=require('node:assert/strict');
@@ -78,13 +104,16 @@ jobs:
           assert.match(assess(undefined,'long',0,''),/no content/);
           assert.match(assess(sample,'short',0,'published'),/already/);
           assert.match(assess(undefined,'short',0,''),/no content/);
+          const dupeReason=(d)=>d?'held: another same-slot run is already queued or running':'ready';
+          assert.match(dupeReason(true),/already queued or running/);
           const ledgerKey=type==='long'?today+'-long-youtube':today+'-short-instagram';
           // A post that publishes just after midnight IST lands in the NEXT day's
           // key while still being the previous day's video. Compare the day number
           // too, so yesterday's late post cannot hold today's slot shut.
           const previous=p[ledgerKey];
           const previousState=previous&&Number(previous.day)===Number(day)?previous.state:undefined;
-          const reason=assess(c.days.find(d=>d.day===day),type,u.total_chars,previousState);
+          const dupe=process.env.DUPE==='true';
+          const reason=dupe?'held: another same-slot run is already queued or running':assess(c.days.find(d=>d.day===day),type,u.total_chars,previousState);
           const ready=reason==='ready';
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'ready='+ready+'\n');
           fs.appendFileSync(process.env.GITHUB_OUTPUT,'slot_date='+today+'\n');
