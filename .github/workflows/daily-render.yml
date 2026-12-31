@@ -67,13 +67,41 @@ jobs:
           fi
           ACTIVE=$(printf '%s' "$BODY" | jq -r --arg rid "$RUN_ID" '[.workflow_runs[]? | select((.id|tostring) != $rid) | select(.status=="queued" or .status=="in_progress")] | length')
           echo "other queued or running runs for this slot: $ACTIVE"
-          if [ "$ACTIVE" != "0" ]; then echo "dupe=true" >> "$GITHUB_OUTPUT"; else echo "dupe=false" >> "$GITHUB_OUTPUT"; fi
+          if [ "$ACTIVE" != "0" ]; then
+            echo "dupe=true" >> "$GITHUB_OUTPUT"
+            printf '%s' "$BODY" | jq -r --arg rid "$RUN_ID" '.workflow_runs[]? | select((.id|tostring) != $rid) | select(.status=="queued" or .status=="in_progress") | "BLOCKED: run \(.id) is \(.status) for this slot: \(.html_url)"'
+            exit 1
+          fi
+          echo "dupe=false" >> "$GITHUB_OUTPUT"
+      - name: Fetch the live publishing ledger from main
+        id: ledger
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Main, 31 Dec 2026: the duplicate run today checked out a commit made
+          # before the first run wrote its publishing row, so its own copy of
+          # usage/publishing.json had no row for the day. Read the ledger from
+          # main instead of from the checkout. If it cannot be read, stop: a
+          # blind gate is how the duplicate got through.
+          BODY=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}/contents/usage/publishing.json?ref=main")
+          if ! printf '%s' "$BODY" | jq -r '.content' | base64 -d > usage/publishing.live.json 2>/dev/null; then
+            echo "could not read the live publishing ledger from main; refusing to run blind. body: $(printf '%s' "$BODY" | head -c 300)"
+            exit 1
+          fi
+          if ! jq -e 'type=="object"' usage/publishing.live.json > /dev/null; then
+            echo "live publishing ledger is not a JSON object; refusing to run blind"
+            exit 1
+          fi
+          echo "live ledger keys: $(jq -r 'keys | length' usage/publishing.live.json)"
+          echo "ledger=usage/publishing.live.json" >> "$GITHUB_OUTPUT"
       - name: Check content, budget and publication state
         id: check
         env:
           INPUT_DAY: ${{ inputs.day }}
           INPUT_TYPE: ${{ inputs.type }}
           DUPE: ${{ steps.dupe.outputs.dupe }}
+          LEDGER: ${{ steps.ledger.outputs.ledger }}
         run: |
           node <<'NODE'
           const fs=require('fs'),assert=require('node:assert/strict');
@@ -81,7 +109,7 @@ jobs:
           const calFile=type==='long'?'content/longs.json':'content/shorts.json';
           const c=JSON.parse(fs.readFileSync(calFile));
           const u=JSON.parse(fs.readFileSync('usage/usage.json'));
-          const p=JSON.parse(fs.readFileSync('usage/publishing.json'));
+          const p=JSON.parse(fs.readFileSync(process.env.LEDGER||'usage/publishing.json'));
           const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
           const day=Number(process.env.INPUT_DAY||Math.floor((Date.parse(today)-Date.parse(c.startDate))/86400000)+1);
           function assess(d,t,usage,state){
