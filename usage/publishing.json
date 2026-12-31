@@ -78,5 +78,12 @@
     "run": "https://github.com/silasantosh/in-media-engine/actions/runs/52704221657",
     "container_id": "18141187315820775",
     "media_id": "18113457416359955"
+  },
+  "2026-12-31-short-instagram": {
+    "state": "publishing",
+    "day": 87,
+    "at": "2026-12-31T07:00:52.960Z",
+    "run": "https://github.com/silasantosh/in-media-engine/actions/runs/52919787836",
+    "container_id": "18141357895820775"
   }
 }
