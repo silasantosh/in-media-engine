@@ -88,10 +88,11 @@
     "media_id": "17980570950181542"
   },
   "2027-01-01-short-instagram": {
-    "state": "publishing",
+    "state": "published",
     "day": 88,
-    "at": "2027-01-01T07:01:40.141Z",
+    "at": "2027-01-01T07:01:48.416Z",
     "run": "https://github.com/silasantosh/in-media-engine/actions/runs/53103984800",
-    "container_id": "18141584569820775"
+    "container_id": "18141584569820775",
+    "media_id": "18130008253729778"
   }
 }
